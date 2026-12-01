@@ -2,7 +2,7 @@
   {
     "version": "0.6.1",
     "date": "2026-10-18",
-    "summary": "Lomi 0.6.1 brings Settings into the workspace, replaces legacy CLI routing with a durable account and task runtime, and unifies notification controls.",
+    "summary": "This release brings Settings into the workspace, replaces legacy CLI routing with a durable account and task runtime, and unifies notification controls.",
     "highlights": [
       "Open preferences in one reusable Settings tab while preserving running terminals, editor history and form drafts.",
       "Keep native CLI task history across attempts and explicit account changes, with guarded continuation and recovery for uncertain work.",
@@ -14,7 +14,7 @@
   {
     "version": "0.6.0",
     "date": "2026-10-05",
-    "summary": "Lomi 0.6.0 improves Remote workspace reliability and adds native CLI routing.",
+    "summary": "This release improves Remote workspace reliability and adds native CLI routing.",
     "highlights": [
       "Preserve active Remote sessions when account access and workspace approvals renew.",
       "Pause Remote after more than one hour without terminal or window activity, and resume it without restarting local terminals or losing workspace sharing consent.",
@@ -26,7 +26,7 @@
   {
     "version": "0.5.6",
     "date": "2026-10-02",
-    "summary": "Lomi 0.5.6 hardens saved application settings and the plugin build toolchain.",
+    "summary": "This release hardens saved application settings and the plugin build toolchain.",
     "highlights": [
       "Save application settings with exclusive temporary files and atomic replacement. Reject symlink and nonregular destinations, preserve prior settings on failure, and restrict settings file permissions on macOS and Linux.",
       "Bundle and verify the safe plugin SDK build helper, including checks that plugin builds stay inside their project and preserve unrelated files.",
@@ -38,7 +38,7 @@
   {
     "version": "0.5.5",
     "date": "2026-10-02",
-    "summary": "Lomi 0.5.5 improves account recovery, remote workspace sharing, and everyday workspace navigation.",
+    "summary": "This release improves account recovery, remote workspace sharing, and everyday workspace navigation.",
     "highlights": [
       "Recover an unreadable saved account session from Account settings. Sign In opens the recovery options, and development builds use separate account storage from the installed app.",
       "Remote sharing controls remain disabled until the account is signed in. Sharing confirmations, status, and errors are clearer, and shared workspace metadata includes tabs and terminal split layouts.",
@@ -50,7 +50,7 @@
   {
     "version": "0.5.3",
     "date": "2026-10-01",
-    "summary": "Lomi 0.5.3 declares compatibility with the safe remote control renewal protocol.",
+    "summary": "This release declares compatibility with the safe remote control renewal protocol.",
     "highlights": [
       "Native remote requests identify support for atomic lease renewal. Updated servers require this protocol before admitting a desktop host to live sharing.",
       "If a server requires a newer desktop, Lomi displays “Update Lomi to share workspaces remotely.” Account sign-in remains separate from remote sharing.",
@@ -61,7 +61,7 @@
   {
     "version": "0.5.2",
     "date": "2026-10-01",
-    "summary": "Lomi 0.5.2 fixes remote terminal control renewal after local takeover.",
+    "summary": "This release fixes remote terminal control renewal after local takeover.",
     "highlights": [
       "Local typing keeps priority over browser control. An expired or preempted browser lease cannot regain control through automatic renewal; the browser must request control again.",
       "Valid renewal extends only the existing lease. Rejected renewal leaves the browser observing live terminal output."
@@ -71,7 +71,7 @@
   {
     "version": "0.5.1",
     "date": "2026-10-01",
-    "summary": "Lomi 0.5.1 adds live remote access to shared workspaces from the browser.",
+    "summary": "This release adds live remote access to shared workspaces from the browser.",
     "highlights": [
       "Share a workspace from its context menu. Its terminal tabs and split panes become available together, and new terminals join the shared workspace automatically.",
       "Sign in with the same account to enroll the browser device and connect to your shared workspaces. Stop sharing to revoke browser access.",
@@ -83,7 +83,7 @@
   {
     "version": "0.4.0",
     "date": "2026-09-20",
-    "summary": "Lomi 0.4.0 adds Chat AI, managed local Android phones, image and SVG previews, and VS Code theme import and export.",
+    "summary": "This release adds Chat AI, managed local Android phones, image and SVG previews, and VS Code theme import and export.",
     "highlights": [
       "Chat with OpenAI, Anthropic, Google, xAI, OpenRouter, DeepSeek, and NVIDIA using your own provider connections. Stream responses, attach files explicitly, regenerate answers, and branch conversations by editing messages.",
       "Search and reopen local conversations from the history sidebar, keep drafts across workspace switches, and export conversations as Markdown or JSON. Store API keys in the system key store or explicitly choose session-only storage.",
@@ -95,7 +95,7 @@
   {
     "version": "0.3.0",
     "date": "2026-09-17",
-    "summary": "Lomi 0.3.0 adds trusted local plugins, JSONC themes, live Explorer refresh, and improvements to Git actions and macOS terminals.",
+    "summary": "This release adds trusted local plugins, JSONC themes, live Explorer refresh, and improvements to Git actions and macOS terminals.",
     "highlights": [
       "Customize themes with JSONC, separate light and dark surfaces, local assets, and CSS. Preview changes and keep the last working theme when a file cannot be loaded.",
       "Manage plugins and themes from their dedicated Settings pages.",
@@ -107,7 +107,7 @@
   {
     "version": "0.2.0",
     "date": "2026-09-13",
-    "summary": "Lomi 0.2.0 adds browser panels, more flexible layouts, and improvements to the Explorer, editor, Git, and terminals.",
+    "summary": "This release adds browser panels, more flexible layouts, and improvements to the Explorer, editor, Git, and terminals.",
     "highlights": [
       "Open websites and local development servers in persistent browser tabs or dock them beside terminals and editors.",
       "Rearrange panels by dragging them and save custom names for every tab type.",

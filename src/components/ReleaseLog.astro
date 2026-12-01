@@ -12,8 +12,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
         <li class="entry">
           <div class="meta">
             <span class="node" aria-hidden="true">{i === 0 ? <i class="sig sig-live"></i> : null}</span>
-            <h3>{r.version}</h3>
-            <time datetime={r.date}>{fmt.format(new Date(r.date))}</time>
+            <h3><time datetime={r.date}>{fmt.format(new Date(r.date))}</time></h3>
             {i === 0 && <span class="eyebrow">Latest</span>}
           </div>
           <div class="body">
@@ -40,7 +39,7 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
   .node .sig { width: 9px; height: 9px; }
   .meta { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; align-self: start; }
   .meta h3 { font-size: 32px; line-height: 1.1; font-weight: 700; font-stretch: 125%; }
-  .meta time { color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 13px; }
+  .meta > time { color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 13px; }
   .meta .eyebrow { color: var(--color-ink); }
   .body .text-link { margin-top: 8px; }
   .entry:nth-child(n+4) .meta h3 { font-size: 24px; }

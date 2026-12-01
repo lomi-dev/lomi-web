@@ -46,8 +46,7 @@ const releaseDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 's
           {/* The newest release, frosted over the glass. */}
           <a class="dl-latest" href="#releases">
             <span class="eyebrow"><i class="sig sig-live" aria-hidden="true"></i>Latest release</span>
-            <strong>{release.version}</strong>
-            <time datetime={release.date}>{releaseDate}</time>
+            <strong><time datetime={release.date}>{releaseDate}</time></strong>
             <p>{release.summary}</p>
             <span class="dl-latest-more">What changed <span aria-hidden="true">↓</span></span>
           </a>
@@ -98,7 +97,7 @@ const releaseDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 's
   .dl-latest:hover { transform: translateY(-2px); border-color: rgb(247 247 249 / .24); }
   .dl-latest .eyebrow { color: #dcdce2; }
   .dl-latest strong { margin-top: 20px; font-size: 64px; font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: 1; }
-  .dl-latest time { margin-top: 10px; color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 13px; }
+  .dl-latest > time { margin-top: 10px; color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 13px; }
   .dl-latest p { margin-top: 20px; color: #dcdce2; font-size: 16px; line-height: 1.55; }
   .dl-latest-more { margin-top: 20px; font-size: 14px; font-weight: 600; }
   @media (max-width: 900px) { .dl-hero { height: auto; } .dl-hero-inner { flex-direction: column; align-items: flex-start; padding-block: calc(var(--site-header-height) + 56px) 72px; } .dl-latest { width: 100%; max-width: 480px; } }

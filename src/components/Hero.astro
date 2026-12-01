@@ -4,7 +4,6 @@ import workbench from '../assets/product/workbench.png';
 import type { HeroProps } from './hero/types';
 import HeroActions from './hero/Actions.astro';
 import GlassBackdrop from './GlassBackdrop.astro';
-import releases from '../../content/releases.json';
 
 interface Props extends HeroProps {}
 const { content, layout } = Astro.props;
@@ -17,7 +16,7 @@ const { content, layout } = Astro.props;
       <h1 id="hero-title">{content.title}</h1>
       <p class="hero-description">{content.description}</p>
       <HeroActions content={content} layout={layout} class="hero-cta" />
-      <p class="hero-meta">Free and open source <span aria-hidden="true">·</span> <a href="/devlog/#releases">v{releases[0].version}</a></p>
+      <p class="hero-meta">Free and open source</p>
     </div>
 
     <figure class="shot">
@@ -37,9 +36,6 @@ const { content, layout } = Astro.props;
   .hero-description { max-width: 36ch; margin-top: 28px; color: #c8c8d0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; text-wrap: pretty; }
   .hero :global(.hero-cta) { margin-top: 36px; }
   .hero-meta { margin-top: 24px; color: var(--color-text-secondary); font-size: 14px; }
-  .hero-meta span { margin-inline: 6px; color: var(--color-night-600); }
-  .hero-meta a { color: #dcdce2; text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; transition: text-decoration-color 120ms ease-out; }
-  .hero-meta a:hover { text-decoration-color: currentColor; }
 
   /* The real app, bleeding off the right edge. */
   .shot { position: relative; width: 1180px; margin: 0; border-radius: 11px; box-shadow: 0 0 0 1px rgb(247 247 249 / .14), 0 0 0 9px rgb(247 247 249 / .035), 0 50px 140px -30px rgb(0 0 0 / .9), 0 0 120px -20px rgb(114 59 250 / .45); }

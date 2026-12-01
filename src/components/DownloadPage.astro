@@ -44,9 +44,9 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
             <legend>{platform.legend}</legend>
             {platform.packages.map((option, index) => <label><input type="radio" name={`package-${platform.id}`} value={option.id} checked={index === 0} tabindex="-1" />{content.packages[option.id].label}</label>)}
           </fieldset>
-          <p class="auto-only auto-file">Lomi {latest.version} for {platform.label} <span aria-hidden="true">·</span> <span data-package-meta>{content.packages[platform.packages[0].id].statusLabel}</span></p>
+          <p class="auto-only auto-file">Lomi for {platform.label} <span aria-hidden="true">·</span> <span data-package-meta>{content.packages[platform.packages[0].id].statusLabel}</span></p>
           <p class="download-line"><span class="auto-only">Didn’t start? </span><a class="button button-primary package-download" href={packageUrl(platform.id, platform.packages[0].id, latest.version)} data-build-href={packageUrl(platform.id, platform.packages[0].id, latest.version)} data-download-action><Icon name="download" width={20} height={20} /><span data-action-label>{content.downloadLabel.replaceAll('{platform}', platform.label)}</span></a></p>
-          <p class="manual-only primary-meta"><span data-package-meta>{content.packages[platform.packages[0].id].statusLabel}</span> <span aria-hidden="true">·</span> v{latest.version} <span aria-hidden="true">·</span> <a href="#all-downloads">Other platforms</a></p>
+          <p class="manual-only primary-meta"><span data-package-meta>{content.packages[platform.packages[0].id].statusLabel}</span> <span aria-hidden="true">·</span> <a href="#all-downloads">Other platforms</a></p>
           <p class="package-status" data-package-status role="status" aria-live="polite"></p>
         </section>)}
         <noscript><p class="download-noscript">{content.noscript}</p></noscript>
@@ -88,7 +88,7 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
       <ol class="steps" data-install-steps="windows" hidden>
         <li>
           <span class="num">1</span>
-          <div class="art art-file" aria-hidden="true"><span class="file-chip"><img src="/icons/lomi-app-icon.svg" width="40" height="40" alt="" /><span><b>Lomi_{latest.version}_x64-setup.exe</b><small>Downloads</small></span></span></div>
+          <div class="art art-file" aria-hidden="true"><span class="file-chip"><img src="/icons/lomi-app-icon.svg" width="40" height="40" alt="" /><span><b>Lomi_x64-setup.exe</b><small>Downloads</small></span></span></div>
           <p>Run the <strong>setup .exe</strong> from your <strong>Downloads</strong> folder</p>
         </li>
         <li>
@@ -105,15 +105,15 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
 
       <ol class="steps steps-alt" data-install-steps="linux" hidden>
         <li>
-          <div class="art art-term" aria-hidden="true"><code><span>$</span> chmod +x Lomi_{latest.version}_amd64.AppImage</code><code><span>$</span> ./Lomi_{latest.version}_amd64.AppImage</code></div>
+          <div class="art art-term" aria-hidden="true"><code><span>$</span> chmod +x Lomi_*_amd64.AppImage</code><code><span>$</span> ./Lomi_*_amd64.AppImage</code></div>
           <p><strong>AppImage:</strong> make it executable, then run it</p>
         </li>
         <li>
-          <div class="art art-term" aria-hidden="true"><code><span>$</span> sudo apt install ./Lomi_{latest.version}_amd64.deb</code></div>
+          <div class="art art-term" aria-hidden="true"><code><span>$</span> sudo apt install ./Lomi_*_amd64.deb</code></div>
           <p><strong>Debian or Ubuntu:</strong> install the .deb with apt</p>
         </li>
         <li>
-          <div class="art art-term" aria-hidden="true"><code><span>$</span> sudo dnf install ./Lomi-{latest.version}-1.x86_64.rpm</code><code class="alt"><span>$</span> yay -S lomi-bin</code></div>
+          <div class="art art-term" aria-hidden="true"><code><span>$</span> sudo dnf install ./Lomi-*.x86_64.rpm</code><code class="alt"><span>$</span> yay -S lomi-bin</code></div>
           <p><strong>Fedora:</strong> install the .rpm with dnf. <strong>Arch:</strong> use the AUR</p>
         </li>
       </ol>
@@ -124,7 +124,7 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
     <div class="shell">
       <div class="all-head">
         <h2 id="all-title">All downloads</h2>
-        <p>Lomi {latest.version} <span aria-hidden="true">·</span> {latestDate} <span aria-hidden="true">·</span> <a href="/devlog/#releases">Release notes</a></p>
+        <p>{latestDate} <span aria-hidden="true">·</span> <a href="/devlog/#releases">Release notes</a></p>
       </div>
       {/* One group per system: name and a note on the left, every installer on the right. */}
       <div class="dl-table">

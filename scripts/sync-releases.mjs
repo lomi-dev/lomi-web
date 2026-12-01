@@ -9,7 +9,7 @@ const dir = join(repo, 'releases');
 const releases = readdirSync(dir).filter((f) => /^v\d+\.\d+\.\d+\.md$/.test(f)).map((file) => {
   const version = file.slice(1, -3);
   const text = readFileSync(join(dir, file), 'utf8').replace(/\*\*/g, '');
-  const [summary] = text.split('\n').filter(Boolean);
+  const [summary] = text.split('\n').filter(Boolean).map((line) => line.replace(/^Lomi \d+\.\d+\.\d+ /, 'This release '));
   const highlights = [...text.matchAll(/^- (.+)$/gm)].map((m) => m[1]).filter((line) => !/installer|package|AUR|AppImage/i.test(line)).slice(0, 4);
   const date = execFileSync('git', ['-C', repo, 'log', '-1', '--format=%cs', `v${version}`], { encoding: 'utf8' }).trim();
   return { version, date, summary, highlights, href: `https://github.com/lomi-dev/lomi/releases/tag/v${version}` };
