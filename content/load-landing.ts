@@ -1,3 +1,4 @@
+import { fetchCms } from './fetch-cms';
 import seed from './landing.json';
 import { landingSchema, type Landing } from './landing-schema';
 
@@ -12,11 +13,7 @@ export async function loadLanding(cmsUrl?: string): Promise<Landing> {
   }
 
   const url = new URL('/api/globals/landing?depth=1&draft=false', origin);
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000),
-  });
+  const response = await fetchCms(url);
   if (!response.ok) throw new Error(`Could not load published landing content: HTTP ${response.status}.`);
   const content: unknown = await response.json();
   if (!content || typeof content !== 'object' || !('_status' in content) || content._status !== 'published') {

@@ -93,7 +93,8 @@ The `/remote/install.sh` and `/remote/install.ps1` entry points also accept
 them. Without both values, the scripts report that installation is unavailable;
 inconsistent values fail the build.
 
-The build fetches only published website content and Devlogs. It fails on an
+The build fetches only published website content and Devlogs. A push restarts the
+CMS too, so the build waits up to three minutes for it. It fails on an
 unavailable CMS, invalid content, or draft responses. Uploaded media remains
 publicly served by the CMS, so its domain must stay available to visitors.
 

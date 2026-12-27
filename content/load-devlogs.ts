@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { devlogSchema, type Devlog } from './devlog-schema';
+import { fetchCms } from './fetch-cms';
 
 const responseSchema = z.object({
   docs: z.array(devlogSchema).max(100),
@@ -20,7 +21,7 @@ export async function loadDevlogs(cmsUrl?: string): Promise<Devlog[]> {
   for (let page = 1; page <= 100; page++) {
     const url = new URL('/api/devlogs', origin);
     url.search = new URLSearchParams({ depth: '1', draft: 'false', limit: '100', page: String(page), sort: '-publishedAt,-id', 'where[_status][equals]': 'published' }).toString();
-    const response = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(10000) });
+    const response = await fetchCms(url);
     if (!response.ok) throw new Error(`Could not load published Devlogs: HTTP ${response.status}.`);
     const feed = responseSchema.parse(await response.json());
     for (const episode of feed.docs) {
