@@ -13,3 +13,6 @@ cms/*.db-*
 cms/*.tsbuildinfo
 .taste-skill/
 shots/
+# Captures of the private mobile app; see docs/hero-scene.md
+scripts/app-window/phone.mjs
+scripts/app-window/phone/

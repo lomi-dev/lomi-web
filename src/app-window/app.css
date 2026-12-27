@@ -1,0 +1,898 @@
+/* Written by scripts/app-window/record.mjs from the styles of lomi 503e58b. Do not edit. */
+/* The app's fallback fonts for terminal symbols, cut down to the characters the recordings use (docs/hero-scene.md). */
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/fonts/terminal-symbols/JetBrainsMono.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("/fonts/terminal-symbols/JetBrainsMono-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Symbols"; font-weight: 100 900; font-display: swap; src: url("/fonts/terminal-symbols/NotoSansSymbols.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Symbols 2"; font-display: swap; src: url("/fonts/terminal-symbols/NotoSansSymbols2.woff2") format("woff2"); }
+
+/* The app starts from the browser's own defaults, so nothing of the site reaches into it. */
+.lomi-app { all: initial; display: block; box-sizing: border-box; container: lomi-app / size; color-scheme: dark; }
+.lomi-app :where(:not(svg, svg *)), .lomi-app ::before, .lomi-app ::after { all: revert; }
+/* A modal dialog as the browser places it; the site shows it without a top layer or a backdrop. */
+.lomi-app dialog[open] { position: absolute; inset: 0; z-index: 1000; margin: auto; }
+.lomi-app svg { display: inline; vertical-align: baseline; }
+.lomi-app .lomi-block { position: relative; display: inline-block; height: 100%; font-style: normal; vertical-align: top; -webkit-text-fill-color: transparent; }
+.lomi-app .lomi-block svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentcolor; stroke: currentcolor; stroke-width: .5px; }
+.lomi-app .lomi-block path { vector-effect: non-scaling-stroke; }
+/* A scaled window would show hairlines between terminal rows, so a coloured row reaches under the next one. */
+.lomi-app .a-xterm-rows > div:is(:has(+ div > :is([style*="background"], [class*="a-xterm-bg"])), :has(+ div .lomi-block)) { box-sizing: content-box; margin-bottom: -2px; padding-bottom: 2px; }
+.lomi-app .a-xterm-rows > div:is(:has(+ div > :is([style*="background"], [class*="a-xterm-bg"])), :has(+ div .lomi-block)) > span { box-sizing: content-box; padding-bottom: 2px; }
+@keyframes a-cm-blink { 50% { opacity: 0 } }
+@keyframes a-lomi-sheet-in { from { opacity: 0; transform: translateY(10px) scale(0.985) } }
+@keyframes a-lomi-sheet-fade { from { opacity: 0 } }
+@keyframes a-settings-page-in { from { opacity: 0; transform: translateY(6px) } }
+@keyframes a-settings-fade { from { opacity: 0 } }
+@keyframes a-thread-caret { to { visibility: hidden } }
+@keyframes a-thread-pulse { 50% { opacity: 0.4 } }
+@keyframes a-blink_bar_4 { 50% { box-shadow: none } }
+@keyframes a-blink_bar_3 { 50% { box-shadow: none } }
+@keyframes a-blink_bar_1 { 50% { box-shadow: none } }
+@keyframes a-blink_bar_2 { 50% { box-shadow: none } }
+.lomi-app .a-ͼ1.a-cm-focused { outline: 1px dotted #212121 }
+.lomi-app .a-ͼ1 { position: relative !important; box-sizing: border-box; display: flex !important; flex-direction: column }
+.lomi-app .a-ͼ1 .a-cm-scroller { display: flex !important; align-items: flex-start !important; font-family: monospace; line-height: 1.4; height: 100%; overflow-x: auto; position: relative; z-index: 0; overflow-anchor: none }
+.lomi-app .a-ͼ1 .a-cm-content[contenteditable=true] { -webkit-user-modify: read-write-plaintext-only }
+.lomi-app .a-ͼ1 .a-cm-content { margin: 0; flex-grow: 2; flex-shrink: 0; display: block; white-space: pre; word-wrap: normal; box-sizing: border-box; min-height: 100%; padding: 4px 0; outline: none }
+.lomi-app .a-ͼ3 .a-cm-content { caret-color: white }
+.lomi-app .a-ͼ1 .a-cm-line { display: block; padding: 0 2px 0 6px }
+.lomi-app .a-ͼ1 .a-cm-layer > * { position: absolute }
+.lomi-app .a-ͼ1 .a-cm-layer { user-select: none; position: absolute; left: 0; top: 0; contain: size style }
+.lomi-app .a-ͼ1 .a-cm-cursorLayer { pointer-events: none }
+.lomi-app .a-ͼ1.a-cm-focused > .a-cm-scroller > .a-cm-cursorLayer { animation: steps(1) a-cm-blink 1.2s infinite }
+.lomi-app .a-ͼ1 .a-cm-cursor { border-left: 1.2px solid black; margin-left: -0.6px; pointer-events: none }
+.lomi-app .a-ͼ1 .a-cm-cursor { display: none }
+.lomi-app .a-ͼ3 .a-cm-cursor { border-left-color: #ddd }
+.lomi-app .a-ͼ1.a-cm-focused > .a-cm-scroller > .a-cm-cursorLayer .a-cm-cursor { display: block }
+.lomi-app .a-ͼ1 .a-cm-announced { position: fixed; top: -10000px }
+@media print { .lomi-app .a-ͼ1 .a-cm-announced { display: none } }
+.lomi-app .a-ͼ3 .a-cm-activeLine { background-color: #99eeff33 }
+.lomi-app .a-ͼ1 .a-cm-gutters { flex-shrink: 0; display: flex; height: 100%; box-sizing: border-box; z-index: 200 }
+.lomi-app .a-ͼ1 .a-cm-gutters-before { inset-inline-start: 0 }
+.lomi-app .a-ͼ3 .a-cm-gutters { background-color: #333338; color: #ccc }
+.lomi-app .a-ͼ1 .a-cm-gutter { display: flex !important; flex-direction: column; flex-shrink: 0; box-sizing: border-box; min-height: 100%; overflow: hidden }
+.lomi-app .a-ͼ1 .a-cm-gutterElement { box-sizing: border-box }
+.lomi-app .a-ͼ1 .a-cm-lineNumbers .a-cm-gutterElement { padding: 0 3px 0 5px; min-width: 20px; text-align: right; white-space: nowrap }
+.lomi-app .a-ͼ3 .a-cm-activeLineGutter { background-color: #222227 }
+.lomi-app .a-ͼ1 .a-cm-sticky-scroll { position: absolute; left: 0; z-index: 5; overflow: hidden; background-color: var(--editor-background); border-bottom: 1px solid var(--color-outline, transparent); box-shadow: 0 2px 4px color-mix(in srgb, var(--color-outline) 60%, transparent) }
+.lomi-app .a-ͼ1 .a-cm-bracket-depth-0 { color: var(--color-warning, #ffb224) }
+.lomi-app .a-ͼ1 .a-cm-bracket-depth-1 { color: var(--lomi-success, #3dd68c) }
+.lomi-app .a-ͼ1 .a-cm-bracket-depth-2 { color: var(--color-info, #ae8dff) }
+.lomi-app .a-ͼ3 { --indent-marker-bg-color: var(--color-surface-container-highest, #262626); --indent-marker-active-bg-color: var(--color-secondary, #999999) }
+.lomi-app .a-ͼ1 .a-cm-line { position: relative }
+.lomi-app .a-ͼ1 .a-cm-indent-markers::before { content: ""; position: absolute; top: 0; left: 2px; right: 0; bottom: 0; background: var(--indent-markers); pointer-events: none; z-index: -1 }
+.lomi-app .a-ͼ1 .a-cm-foldGutter span { padding: 0 1px; cursor: pointer }
+.lomi-app .a-ͼ1.a-cm-focused .a-cm-matchingBracket { background-color: #328c8252 }
+.lomi-app .a-ͼ19 { color: #AE8DFF; font-weight: 600 }
+.lomi-app .a-ͼ1a { color: #3DD68C }
+.lomi-app .a-ͼ1b { color: #AE8DFF }
+.lomi-app .a-ͼ1d { color: #CDB8FF }
+.lomi-app .a-ͼ1e { color: #FFB224 }
+.lomi-app .a-ͼ1f { color: #F5F5F5 }
+.lomi-app .a-ͼ1g { color: #F5F5F5 }
+.lomi-app .a-ͼ1h { color: #b5b5b5 }
+.lomi-app .a-ͼ1i { color: #b5b5b5 }
+.lomi-app .a-ͼ18 { height: 100%; color: var(--editor-foreground); background-color: var(--editor-background) }
+.lomi-app .a-ͼ18 .a-cm-scroller { overflow: auto; font-family: var(--editor-font-family); font-size: var(--editor-font-size) }
+.lomi-app .a-ͼ18 .a-cm-gutters { color: var(--editor-gutter-foreground); background-color: var(--editor-gutter-background) }
+.lomi-app .a-ͼ18 .a-cm-content { caret-color: var(--editor-cursor) }
+.lomi-app .a-ͼ18 .a-cm-activeLine { background-color: color-mix(in srgb, var(--editor-active-line) 60%, transparent) }
+.lomi-app .a-ͼ18 .a-cm-activeLineGutter { background-color: var(--editor-active-line); color: var(--editor-foreground) }
+.lomi-app .a-ͼ18 .a-cm-content ::selection, .lomi-app .a-ͼ18 .a-cm-content::selection { background-color: var(--editor-selection); color: currentColor }
+.lomi-app .a-ͼ18 .a-cm-cursor { border-left-color: var(--editor-cursor) }
+.lomi-app .a-ͼs { color: #AE8DFF; font-weight: 600 }
+.lomi-app .a-ͼt { color: #3DD68C }
+.lomi-app .a-ͼv { color: #b5b5b5; font-style: normal }
+.lomi-app .a-ͼw { color: #CDB8FF }
+.lomi-app .a-ͼx { color: #FFB224 }
+.lomi-app .a-ͼy { color: #F5F5F5 }
+.lomi-app .a-ͼz { color: #F5F5F5 }
+.lomi-app .a-ͼ10 { color: #b5b5b5 }
+.lomi-app .a-ͼ11 { color: #b5b5b5 }
+.lomi-app .a-ͼ12 { font-weight: 600; color: #F5F5F5 }
+.lomi-app .a-ͼr { height: 100%; color: var(--editor-foreground); background-color: var(--editor-background) }
+.lomi-app .a-ͼr .a-cm-scroller { overflow: auto; font-family: var(--editor-font-family); font-size: var(--editor-font-size) }
+.lomi-app .a-ͼr .a-cm-gutters { color: var(--editor-gutter-foreground); background-color: var(--editor-gutter-background) }
+.lomi-app .a-ͼr .a-cm-content { caret-color: var(--editor-cursor) }
+.lomi-app .a-ͼr .a-cm-activeLine { background-color: color-mix(in srgb, var(--editor-active-line) 60%, transparent) }
+.lomi-app .a-ͼr .a-cm-activeLineGutter { background-color: var(--editor-active-line); color: var(--editor-foreground) }
+.lomi-app .a-ͼr .a-cm-content ::selection, .lomi-app .a-ͼr .a-cm-content::selection { background-color: var(--editor-selection); color: currentColor }
+.lomi-app .a-ͼr .a-cm-cursor { border-left-color: var(--editor-cursor) }
+.lomi-app .a-ͼo .a-cm-minimap-overlay-container.a-cm-minimap-overlay-mouse-over { opacity: 0; transition: visibility 0s linear 300ms, opacity 300ms }
+.lomi-app .a-ͼo .a-cm-minimap-overlay-container.a-cm-minimap-overlay-off { display: none }
+.lomi-app .a-ͼo .a-cm-minimap-overlay-container .a-cm-minimap-overlay { background: rgb(121, 121, 121); opacity: 0.2; position: absolute; right: 0; top: 0; width: 100%; transition: top 0s ease-in 0ms }
+.lomi-app .a-ͼo .a-cm-minimap-overlay-container { position: absolute; top: 0; height: 100%; width: 100% }
+.lomi-app .a-ͼp { height: 100%; overflow-y: auto }
+.lomi-app .a-ͼp .a-cm-minimap-gutter { border-right: 0; flex-shrink: 0; left: unset; position: sticky; right: 0; top: 0 }
+.lomi-app .a-ͼp .a-cm-minimap-inner canvas { display: block }
+.lomi-app .a-ͼp .a-cm-minimap-inner { height: 100%; position: absolute; right: 0; top: 0; overflow-y: hidden }
+.lomi-app .a-ͼ17 { height: 100% }
+.lomi-app .a-ͼ17 .a-cm-scroller { overflow: auto }
+.lomi-app .a-ͼq { height: 100% }
+.lomi-app .a-ͼq .a-cm-scroller { overflow: auto }
+.lomi-app .a-ͼ4 .a-cm-line ::selection, .lomi-app .a-ͼ4 .a-cm-line::selection { background-color: transparent !important }
+.lomi-app .a-ͼ4 .a-cm-line { caret-color: transparent !important }
+.lomi-app .a-ͼ4 .a-cm-content { caret-color: transparent !important }
+.lomi-app.lomi-app { --font-family: "Mona Sans", ui-sans-serif, system-ui, sans-serif; --font-family-mono: "Geist Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace; --font-size: 13px; --density: 1; --border-width: 1px; --focus-width: 2px; --icon-stroke-width: 1.5; --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-control: 8px; --radius-tab: 8px; --radius-menu: 12px; --radius-window: 0px; --radius-pane: 12px; --opacity-disabled: 0.4; --opacity-window: 1; --titlebar-height: 46px; --statusbar-height: 32px; --tab-height: 30px; --tab-min-width: 104px; --tab-max-width: 220px; --titlebar-background: var(--color-background); --sidebar-background: var(--color-background); --statusbar-background: var(--color-background); --settings-background: var(--color-surface); --menu-background: var(--lomi-raised); --input-background: var(--color-surface-container); --button-background: var(--color-surface-container); --tab-background-active: var(--color-surface-container-high); --sidebar-min-width: 180px; --settings-nav-width: clamp(180px, calc(var(--app-w) * 16), 216px); --settings-page-padding: clamp(16px, calc(var(--app-w) * 3), 28px) clamp(16px, calc(var(--app-w) * 4), 40px); --tree-row-height: 28px; --tree-indent: 14px; --icon-button-size: 28px; --scrollbar-width: 8px; --scrollbar-height: 5px; --terminal-padding: 12px 14px; --terminal-background: var(--color-surface); --terminal-green: var(--lomi-success); --font-size-9: calc(var(--font-size) * 0.692308); --font-size-10: calc(var(--font-size) * 0.769231); --font-size-11: calc(var(--font-size) * 0.846154); --font-size-12: calc(var(--font-size) * 0.923077); --font-size-13: calc(var(--font-size) * 1); --font-size-14: calc(var(--font-size) * 1.076923); --font-size-15: calc(var(--font-size) * 1.153846); --font-size-22: calc(var(--font-size) * 1.692308); --space-1: calc(1px * var(--density)); --space-2: calc(2px * var(--density)); --space-3: calc(3px * var(--density)); --space-4: calc(4px * var(--density)); --space-5: calc(5px * var(--density)); --space-6: calc(6px * var(--density)); --space-7: calc(7px * var(--density)); --space-8: calc(8px * var(--density)); --space-9: calc(9px * var(--density)); --space-10: calc(10px * var(--density)); --space-12: calc(12px * var(--density)); --space-14: calc(14px * var(--density)); --space-16: calc(16px * var(--density)); --space-20: calc(20px * var(--density)); --space-24: calc(24px * var(--density)); --space-28: calc(28px * var(--density)); --space-32: calc(32px * var(--density)); --app-padding: 0px; --app-gap: 0px; --work-area-padding: 0 var(--space-8) var(--space-2); --work-area-gap: 0px; --stage-padding: 0px; --pane-spacing: 0px; --sidebar-padding: 0px; --radius-sidebar: 0px; --sidebar-section-gap: 0px; --radius-editor: var(--radius-pane); --git-section-margin: 0px; --settings-gap: 0px; --settings-layout-padding: 0px; --titlebar-padding-left: var(--space-8); --titlebar-gap: var(--space-4); --tab-bar-gap: var(--space-6); --tab-gap: var(--space-2); --tab-padding: 0 var(--space-5) 0 var(--space-9); --sidebar-heading-height: 36px; --sidebar-heading-padding: 0 var(--space-8) 0 var(--space-12); --tree-heading-padding: var(--space-6) var(--space-8); --tree-padding: var(--space-2) var(--space-6) var(--space-12); --tree-entry-gap: var(--space-6); --terminal-heading-padding: var(--space-4) var(--space-12) 0; --terminal-heading-align: center; --terminal-title-gap: var(--space-8); --editor-heading-gap: var(--space-8); --editor-heading-padding: 0 var(--space-6) 0 var(--space-12); --editor-heading-height: 26px; --editor-font-family: "Geist Mono", "JetBrains Mono", var(--font-family-mono); --editor-font-size: var(--font-size-14); --editor-line-height: 1.6; --editor-background: var(--color-surface); --editor-foreground: var(--color-background-text); --editor-gutter-background: var(--editor-background); --editor-gutter-foreground: var(--color-muted-text); --editor-active-line: var(--color-surface-container); --editor-selection: var(--lomi-selection); --editor-cursor: var(--lomi-cursor); --editor-content-padding: var(--space-6) 0; --editor-line-padding: 0 var(--space-12); --button-padding: var(--space-6) var(--space-14); --button-gap: var(--space-7); --menu-padding: var(--space-5); --menu-item-padding: var(--space-6) var(--space-10); --menu-item-gap: var(--space-8); --statusbar-gap: var(--space-10); --statusbar-padding: 0 var(--space-12) 2px; --settings-nav-padding: var(--space-12) var(--space-8); --settings-nav-item-padding: var(--space-7) var(--space-10); --settings-nav-item-gap: var(--space-9); --settings-heading-margin: var(--space-24); --settings-row-padding: var(--space-12) 0; --git-toolbar-padding: var(--space-4) var(--space-14); --git-repository-padding: var(--space-4) var(--space-8) var(--space-4)
+    var(--space-14); --git-commit-flex: 0 0 clamp(112px, calc(var(--app-h) * 21), 184px); --git-commit-padding: var(--space-10); --git-file-padding: 0 var(--space-6); --git-file-gap: var(--space-4); --titlebar-border-width: 0px; --statusbar-border-width: 0px; --tab-border-width: var(--border-width); --control-border-width: var(--border-width); --menu-border-width: var(--border-width); --editor-heading-border-width: var(--border-width); --pane-border: 0px solid var(--color-outline); --pane-shadow: none; --editor-border: var(--pane-border); --editor-shadow: var(--pane-shadow); --editor-overflow: hidden; --input-padding: var(--space-6) var(--space-10); --sidebar-max-width: 520px; --input-border-color: var(--lomi-control-border); --color-primary: #b9f500; --color-primary-text: #000000; --color-background: #000000; --color-background-text: #f5f5f5; --color-surface: #0a0a0a; --color-surface-text: #f5f5f5; --color-surface-variant: #141414; --color-surface-variant-text: #b5b5b5; --color-outline: #242424; --color-surface-container: #141414; --color-surface-container-high: #1d1d1d; --color-surface-container-highest: #292929; --color-primary-container: #1a2400; --color-secondary: #919191; --color-error: #ff5c5c; --color-warning: #ffb224; --color-info: #ae8dff; --color-accent-text: #ae8dff; --color-muted-text: #919191; --shadow-menu: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4); --color-backdrop: #000000a6; --lomi-control-border: #2e2e2e; --lomi-focus: #ae8dff; --lomi-selection: #2a0f6e; --lomi-selection-text: #f3eeff; --lomi-success: #3dd68c; --lomi-raised: #151515; --lomi-cursor: #b9f500; --lomi-selected: #1d1d1d; font-family: var(--font-family); color: var(--color-background-text); background: transparent; color-scheme: dark; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale }
+.lomi-app .a-browser-pane { display: flex; flex: 1; width: 100%; flex-direction: column; height: 100%; min-width: 0; min-height: 0; background: var(--color-background) }
+.lomi-app .a-browser-toolbar { display: flex; align-items: center; flex: 0 0 auto; gap: 2px; padding: 5px; border-bottom: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 50%, transparent); background: var(--color-surface) }
+.lomi-app .a-browser-toolbar input { flex: 1; min-width: 0; width: 0; height: 28px; padding: 0 8px; border: var(--border-width) solid var(--color-outline); border-radius: var(--radius-control); background: var(--input-background); color: var(--color-surface-text) }
+.lomi-app .a-browser-toolbar .a-icon-button { flex-shrink: 0; width: 24px; height: 28px }
+.lomi-app .a-browser-viewport { position: relative; flex: 1; min-height: 0; margin: 0 var(--space-2) var(--space-2); overflow: hidden }
+.lomi-app .a-browser-message { padding: 5px 8px; overflow-wrap: anywhere; font-size: 12px; color: var(--color-surface-variant-text) }
+.lomi-app * { box-sizing: border-box }
+.lomi-app .a-tab-modified { flex: 0 0 auto; color: var(--color-accent-text); font-size: var(--font-size-9) }
+.lomi-app .a-file-editor { overflow: var(--editor-overflow); box-shadow: var(--editor-shadow); border: var(--editor-border); border-radius: var(--radius-editor); display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; background: var(--color-background) }
+.lomi-app .a-editor-heading { display: flex; flex-shrink: 0; align-items: center; gap: var(--editor-heading-gap); padding: var(--editor-heading-padding); color: var(--color-surface-variant-text); background: var(--color-surface); font-size: var(--font-size-11) }
+.lomi-app .a-editor-heading { min-height: var(--editor-heading-height); border-bottom: var(--editor-heading-border-width) solid var(--color-outline) }
+.lomi-app .a-editor-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-surface-text) }
+.lomi-app .a-editor-crumb-separator { margin-inline: var(--space-4); color: var(--color-surface-variant-text) }
+.lomi-app .a-editor-crumb-symbol { color: var(--color-surface-variant-text) }
+.lomi-app .a-editor-actions { display: flex; align-items: center; gap: var(--space-4) }
+.lomi-app .a-editor-save { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-10) }
+.lomi-app .a-editor-host { flex: 1; min-width: 0; min-height: 0; overflow: hidden }
+.lomi-app .a-editor-content { position: relative; isolation: isolate; display: flex; flex: 1; min-height: 0; min-width: 0 }
+.lomi-app .a-editor-content.a-has-preview .a-cm-content { padding-bottom: 64px }
+.lomi-app .a-markdown-preview-toggle { position: absolute; right: 16px; bottom: 16px; z-index: 20; box-shadow: var(--shadow-menu) }
+.lomi-app .a-editor-status { display: flex; align-items: center; gap: var(--space-10); white-space: nowrap }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-editor { outline: none }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-scroller { font-family: var(--editor-font-family); font-size: var(--editor-font-size); line-height: var(--editor-line-height); font-variant-ligatures: none }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-content { padding: var(--editor-content-padding) }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-line { padding: var(--editor-line-padding) }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-gutters { border-right: 0; user-select: none }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-gutterElement { padding-left: var(--space-8); padding-right: var(--space-8) }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-lineNumbers { font-variant-numeric: tabular-nums }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-foldGutter .a-cm-gutterElement { padding-inline: var(--space-4); cursor: pointer }
+.lomi-app :is(.a-file-editor, .a-theme-json) .a-cm-matchingBracket { background: color-mix(in srgb, var(--editor-selection) 55%, transparent); outline: 1px solid var(--color-primary); border-radius: var(--radius-xs) }
+.lomi-app.lomi-app, .lomi-app .lomi-body, .lomi-app .lomi-root { width: 100%; height: 100%; margin: 0; overflow: hidden }
+.lomi-app .lomi-body { font-size: var(--font-size) }
+.lomi-app button, .lomi-app input, .lomi-app textarea { font: inherit; color: inherit }
+.lomi-app button { border: 0; background: none; cursor: pointer }
+.lomi-app button:disabled { opacity: var(--opacity-disabled); cursor: default }
+.lomi-app button, .lomi-app [role="separator"] { -webkit-user-select: none; user-select: none }
+.lomi-app textarea[data-focus-visible], .lomi-app [tabindex][data-focus-visible], .lomi-app input[data-focus-visible] { outline: var(--focus-width) solid var(--lomi-focus, var(--color-primary)); outline-offset: -1px }
+.lomi-app input, .lomi-app textarea { background-color: var(--input-background); border: var(--control-border-width) solid var(--input-border-color); border-radius: var(--radius-control); padding: var(--input-padding); min-width: 0 }
+.lomi-app :is(input, textarea, select)[data-focus-visible] { outline-offset: 2px }
+.lomi-app input::placeholder, .lomi-app textarea::placeholder { color: var(--color-muted-text) }
+.lomi-app textarea { resize: vertical }
+.lomi-app svg { flex-shrink: 0; stroke-width: var(--icon-stroke-width) }
+.lomi-app ::selection { color: var(--color-primary-text); background: var(--color-primary) }
+.lomi-app ::-webkit-scrollbar { width: var(--scrollbar-width); height: var(--scrollbar-height) }
+.lomi-app ::-webkit-scrollbar-thumb { background: var(--color-surface-container-highest); background-clip: padding-box; border: 1px solid transparent; border-radius: var(--radius-md) }
+.lomi-app ::-webkit-scrollbar-corner { background: transparent }
+.lomi-app .a-app-shell { gap: var(--app-gap); padding: var(--app-padding); display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; background: var(--color-background) }
+.lomi-app .a-icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--icon-button-size); height: var(--icon-button-size); padding: 0; border-radius: var(--radius-md); color: var(--color-surface-variant-text); flex-shrink: 0; transition: background-color 140ms ease-out,
+    color 140ms ease-out }
+.lomi-app .a-icon-button[aria-pressed="true"] { background: var(--color-surface-container-high); color: var(--color-background-text) }
+.lomi-app .a-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap); border: var(--control-border-width) solid var(--color-outline); background: var(--button-background); min-height: 30px; border-radius: var(--radius-control); padding: var(--button-padding); line-height: 1.3; font-size: var(--font-size-12); white-space: nowrap; font-weight: 500; transition: background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out }
+.lomi-app .a-text-button { color: var(--color-accent-text); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; white-space: nowrap }
+.lomi-app .a-titlebar { z-index: 10; display: flex; align-items: center; flex-shrink: 0; height: var(--titlebar-height); --titlebar-inset: var(--titlebar-padding-left); padding-left: var(--titlebar-inset); border-bottom: var(--titlebar-border-width) solid
+    color-mix(in srgb, var(--color-outline) 40%, transparent); background: var(--titlebar-background); gap: var(--titlebar-gap); -webkit-user-select: none; user-select: none }
+.lomi-app .a-titlebar-project { position: relative; min-width: 0; flex-shrink: 0; width: clamp(
+    112px,
+    calc(
+      var(--left-sidebar-width, 230px) + var(--space-16) -
+        var(--titlebar-inset) - var(--titlebar-gap)
+    ),
+    min(320px, calc(var(--app-w) * 34))
+  ) }
+.lomi-app .a-project-switcher { width: 100%; height: 30px; display: flex; align-items: center; gap: var(--space-7); padding: 0 var(--space-8); border: var(--border-width) solid transparent; border-radius: var(--radius-control); font-size: var(--font-size-12); text-align: left; transition: background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease }
+.lomi-app .a-project-switcher > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.lomi-app .a-project-switcher { border-color: transparent; background: var(--color-surface-container); color: var(--color-background-text); font-weight: 500 }
+.lomi-app .a-project-switcher > svg { color: var(--color-surface-variant-text) }
+.lomi-app .a-switcher-chevron { margin-left: var(--space-2); transition: transform 120ms ease }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-project-switcher, .lomi-app .a-switcher-chevron { transition: none } }
+.lomi-app .a-titlebar-space { flex: 1 1 24px; min-width: 14px; align-self: stretch }
+.lomi-app .a-tab-bar { display: flex; align-items: center; align-self: stretch; flex: 1; min-width: 0; gap: var(--tab-bar-gap) }
+.lomi-app .a-tab-bar + .a-titlebar-space { flex: 0 0 20px }
+.lomi-app .a-tab-viewport { position: relative; flex: 1; min-width: 0; height: 100% }
+.lomi-app .a-tab-viewport::before, .lomi-app .a-tab-viewport::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 14px; pointer-events: none }
+.lomi-app .a-tab-strip { display: flex; align-items: center; height: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; gap: var(--tab-gap) }
+.lomi-app .a-tab-strip::-webkit-scrollbar { display: none }
+.lomi-app .a-tab { position: relative; display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-4); height: var(--tab-height); min-width: var(--tab-min-width); max-width: var(--tab-max-width); padding: var(--tab-padding); border: var(--tab-border-width) solid transparent; border-radius: var(--radius-tab); color: var(--color-surface-variant-text); transition: background-color 140ms ease-out,
+    color 140ms ease-out,
+    border-color 140ms ease-out }
+.lomi-app .a-tab:last-of-type { scroll-margin-right: calc(var(--icon-button-size) + var(--space-4)) }
+.lomi-app .a-tab.a-active-tab { background: var(--tab-background-active); color: var(--color-surface-text) }
+.lomi-app .a-tab.a-active-tab::after { content: ""; position: absolute; right: var(--space-8); bottom: 0; left: var(--space-8); height: 2px; background: var(--lomi-focus, var(--color-accent-text)) }
+.lomi-app .a-tab.a-active-tab > [role="tab"] > svg { color: inherit }
+.lomi-app .a-tab > [role="tab"] { touch-action: none; user-select: none; display: flex; align-items: center; gap: var(--space-7); min-width: 0; height: 100%; flex: 1; font-size: var(--font-size-12); font-weight: 500; padding: 0; text-align: left; border-radius: var(--radius-md) }
+.lomi-app .a-tab > [role="tab"] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.lomi-app .a-tab-terminal { display: flex; flex: 1; align-items: center; align-self: stretch; gap: var(--space-7); min-width: 0 }
+.lomi-app .a-tab-tools { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-5) }
+.lomi-app .a-tab > [role="tab"] :is(.a-tab-terminal, .a-tab-tools, .a-workspace-cli-icon) { overflow: visible }
+.lomi-app .a-tab-tools .a-cli-agent-icon { width: 14px; height: 14px }
+.lomi-app .a-tab-close { flex-shrink: 0; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border-radius: var(--radius-sm); opacity: 0; color: var(--color-muted-text); transition: opacity 120ms ease-out,
+    background-color 120ms ease-out }
+.lomi-app .a-active-tab .a-tab-close { opacity: 1 }
+.lomi-app.lomi-app[data-platform="macos"] .a-app-shell { border-radius: var(--radius-window) }
+.lomi-app.lomi-app[data-platform="macos"] .a-titlebar { padding-right: var(--space-12) }
+.lomi-app.lomi-app[data-platform="macos"]:not([data-fullscreen="true"]) .a-titlebar { min-height: max(44px, calc(44px / var(--app-zoom, 1))); --titlebar-inset: max(
+    88px,
+    calc(88px / var(--app-zoom, 1)),
+    var(--titlebar-padding-left)
+  ) }
+.lomi-app.lomi-app[data-platform="macos"] .a-statusbar { padding-inline: max(14px, var(--space-12)) }
+.lomi-app .a-work-area { position: relative; gap: var(--work-area-gap); padding: var(--work-area-padding); display: flex; flex: 1; min-height: 0; min-width: 0; container-type: inline-size; overflow: hidden }
+.lomi-app .a-sidebar { border-radius: var(--radius-sidebar); padding: var(--sidebar-padding); flex-shrink: 1; min-width: min(var(--sidebar-min-width), 25cqw); max-width: var(--sidebar-max-width); background: var(--sidebar-background); overflow: hidden }
+.lomi-app .a-sidebar-divider { width: 4px; margin-left: calc(-1 * var(--space-2)); margin-right: calc(-1 * var(--space-2)); flex-shrink: 0; position: relative; z-index: 3; cursor: col-resize; background: transparent; border-left: var(--border-width) solid var(--color-outline); touch-action: none }
+.lomi-app .a-sidebar-panel { gap: var(--sidebar-section-gap); display: flex; flex-direction: column; height: 100%; min-height: 0 }
+.lomi-app .a-sidebar-heading { min-height: var(--sidebar-heading-height); display: flex; align-items: center; justify-content: space-between; padding: var(--sidebar-heading-padding); color: var(--color-muted-text); font-size: var(--font-size-11); font-weight: 500; flex-shrink: 0 }
+.lomi-app .a-sidebar-heading > div { display: flex }
+.lomi-app .a-sidebar-heading .a-icon-button { width: var(--icon-button-size); height: var(--icon-button-size) }
+.lomi-app .a-workspace-list { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; padding: var(--space-4) var(--space-6) var(--space-12) }
+.lomi-app .a-workspace-list-entry { position: relative; border-radius: var(--radius-control) }
+.lomi-app .a-workspace-list-entry + .a-workspace-list-entry { margin-top: var(--space-8) }
+.lomi-app .a-workspace-list-heading { position: relative; border-radius: var(--radius-control); transition: background-color 140ms ease-out }
+.lomi-app .a-workspace-list-item { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; width: 100%; min-width: 0; min-height: 46px; padding: var(--space-4) var(--space-8); border-radius: var(--radius-control); color: var(--color-surface-variant-text); text-align: left }
+.lomi-app .a-workspace-list-entry.a-is-active .a-workspace-list-item { color: var(--color-surface-text) }
+.lomi-app .a-workspace-avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; overflow: hidden; border-radius: var(--radius-control); background: var(--workspace-avatar-color, var(--color-surface-variant)); color: var(--workspace-avatar-ink, var(--color-surface-variant-text)) }
+.lomi-app .a-workspace-name-row { display: flex; align-items: center; gap: var(--space-8); min-width: 0 }
+.lomi-app .a-workspace-name-row .a-workspace-avatar { width: 18px; height: 18px; border-radius: var(--radius-xs); background: transparent; color: var(--workspace-avatar-color, var(--color-surface-variant-text)) }
+.lomi-app .a-workspace-name-row .a-workspace-avatar svg { width: 14px; height: 14px }
+.lomi-app .a-workspace-folder-row { display: flex; align-items: center; gap: var(--space-6); min-width: 0; padding-left: calc(18px + var(--space-8)); color: var(--color-muted-text); font-size: var(--font-size-11); line-height: 16px }
+.lomi-app .a-workspace-list-heading:has(.a-workspace-agent-list) .a-workspace-folder-row { padding-right: 48px }
+.lomi-app .a-workspace-folder, .lomi-app .a-workspace-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-workspace-name { flex: 1; min-width: 0; font-size: var(--font-size-13); font-weight: 500; line-height: 18px }
+.lomi-app .a-workspace-list-entry.a-is-active > .a-workspace-list-heading { background: color-mix(in srgb, var(--color-surface-text) 6%, transparent) }
+.lomi-app .a-workspace-list-entry.a-is-active .a-workspace-name { font-weight: 600 }
+.lomi-app .a-workspace-folder { flex: 1; direction: rtl; text-align: left }
+.lomi-app .a-workspace-menu-trigger { position: absolute; top: var(--space-4); right: var(--space-4); width: 24px; height: 24px; color: var(--color-surface-variant-text) }
+.lomi-app .a-workspace-footer-controls { position: absolute; inset: 0; pointer-events: none }
+.lomi-app .a-workspace-menu-trigger { opacity: 0 }
+.lomi-app .a-workspace-agent-list { position: absolute; right: var(--space-8); bottom: var(--space-6); display: flex; gap: var(--space-4); pointer-events: auto }
+.lomi-app .a-workspace-agent-chip { position: relative; display: inline-grid; place-items: center; width: 18px; height: 18px; color: var(--color-surface-text) }
+.lomi-app .a-workspace-agent-chip .a-cli-agent-icon { width: 18px; height: 18px }
+.lomi-app .a-workspace-cli-icon { position: relative; display: inline-flex; flex: 0 0 14px; width: 14px; height: 14px }
+.lomi-app .a-workspace-cli-icon > .a-cli-agent-icon { flex: 0 0 100%; min-width: 0 }
+.lomi-app .a-workspace-agent-chip .a-workspace-cli-icon { flex-basis: 18px; width: 18px; height: 18px }
+.lomi-app .a-workspace-open-item .a-cli-agent-icon { width: 14px; height: 14px; flex-shrink: 0 }
+.lomi-app .a-workspace-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-workspace-item-list { min-width: 0; margin: var(--space-4) 0 0 calc(var(--space-8) + 8px); padding: 0 0 0 var(--space-8); border-left: var(--border-width) solid var(--color-outline); list-style: none }
+.lomi-app .a-workspace-item-list > li { min-width: 0 }
+.lomi-app .a-workspace-open-item { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-width: 0; min-height: 28px; padding: var(--space-4) var(--space-6); border-radius: var(--radius-control); color: var(--color-surface-variant-text); font-size: var(--font-size-12); text-align: left }
+.lomi-app .a-workspace-open-item[aria-current="true"] { background: color-mix(in srgb, var(--color-surface-text) 10%, transparent); color: var(--color-surface-text); font-weight: 500 }
+.lomi-app .a-workspace-open-item > svg { flex: 0 0 auto }
+.lomi-app .a-project-tree-heading { display: flex; align-items: center; gap: var(--space-7); padding: var(--tree-heading-padding); font-size: var(--font-size-12); font-weight: 600 }
+.lomi-app .a-project-tree-entry { height: auto; min-height: 22px }
+.lomi-app .a-project-tree-entry > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-file-tree { overflow: auto; flex: 1; padding: var(--tree-padding) }
+.lomi-app .a-tree-row { display: flex; align-items: center; height: var(--tree-row-height); padding-right: var(--space-7); border-radius: var(--radius-sm) }
+.lomi-app .a-tree-row[data-selected="true"] { background: var(--color-primary-container) }
+.lomi-app .a-tree-toggle, .lomi-app .a-tree-toggle-space { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; padding: 0; color: var(--color-surface-variant-text) }
+.lomi-app .a-tree-toggle { border-radius: var(--radius-sm) }
+.lomi-app .a-tree-entry { display: flex; align-items: center; gap: var(--tree-entry-gap); flex: 1; min-width: 0; padding: 0; height: 100%; text-align: left; font-size: var(--font-size-12) }
+.lomi-app .a-tree-entry svg { color: var(--color-surface-variant-text) }
+.lomi-app .a-tree-entry > span:not(.a-tree-indent):not(.a-symlink-mark) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.lomi-app .a-tree-action { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; opacity: 0; color: var(--color-surface-variant-text); border-radius: var(--radius-sm) }
+.lomi-app .a-terminal-stage { padding: var(--stage-padding); order: 2; position: relative; display: flex; flex-direction: column; min-width: min(240px, 40cqw); min-height: 0; flex: 1; overflow: hidden }
+.lomi-app .a-terminal-layout { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden }
+.lomi-app .a-split-container { display: flex; position: relative; flex: 1; width: 100%; height: 100%; min-height: 0; min-width: 0 }
+.lomi-app .a-split-child { padding: var(--pane-spacing); display: flex; position: absolute; min-width: 0; min-height: 0; overflow: hidden }
+.lomi-app .a-split-divider { background: var(--color-outline); touch-action: none; position: absolute; z-index: 10 }
+.lomi-app .a-split-divider[aria-orientation="vertical"] { cursor: col-resize }
+.lomi-app .a-split-divider[aria-orientation="horizontal"] { cursor: row-resize }
+.lomi-app .a-terminal-pane { box-shadow: var(--pane-shadow); border: var(--pane-border); display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; container-type: inline-size }
+.lomi-app .a-terminal-heading { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; justify-content: var(--terminal-heading-align); min-width: 0; padding: var(--terminal-heading-padding); pointer-events: none }
+.lomi-app .a-terminal-heading[aria-hidden="true"] { opacity: 0 }
+.lomi-app .a-terminal-title-box { pointer-events: auto; display: flex; align-items: center; gap: var(--terminal-title-gap); min-width: 0; max-width: 100%; min-height: 26px; padding-inline: var(--space-8); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: var(--terminal-background); color: var(--color-surface-variant-text); font-size: var(--font-size-11) }
+.lomi-app .a-terminal-pane.a-is-active .a-terminal-title-box { color: var(--color-surface-text); border-color: var(--color-outline) }
+.lomi-app .a-terminal-title-box .a-icon-button { flex-shrink: 0 }
+.lomi-app .a-terminal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; -webkit-user-select: none; user-select: none }
+.lomi-app .a-terminal-title-box .a-icon-button { width: 26px; height: 24px; margin-right: calc(-1 * var(--space-8)) }
+.lomi-app .a-terminal-body { display: flex; flex: 1; min-width: 0; min-height: 0; position: relative }
+.lomi-app .a-terminal-mount { isolation: isolate; flex: 1; min-width: 0; min-height: 0; overflow: hidden; padding: var(--terminal-padding) }
+.lomi-app .a-terminal-host { height: 100%; width: 100%; overflow: hidden }
+.lomi-app .a-terminal-host .a-xterm { height: 100% }
+.lomi-app .a-terminal-host .a-xterm .a-xterm-viewport { background-color: transparent !important; scrollbar-color: var(--color-outline) transparent }
+.lomi-app .a-terminal-host .a-xterm .a-scrollbar.a-vertical > .a-slider { background: none !important }
+.lomi-app .a-terminal-host .a-xterm .a-scrollbar.a-vertical > .a-slider::after { content: ""; position: absolute; inset: 2px 1px 2px auto; width: 6px; border-radius: 3px; background: var(--color-surface-container-highest) }
+.lomi-app .a-source-heading { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: var(--sidebar-heading-height); padding: 0 var(--space-7) 0 var(--space-12) }
+.lomi-app .a-source-repository-control { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+.lomi-app .a-source-heading-actions { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-4) }
+.lomi-app .a-source-pages { display: flex; align-self: stretch; align-items: center; gap: var(--space-4); min-width: 0 }
+.lomi-app .a-source-pages > button { display: flex; align-items: center; gap: var(--space-5); min-height: 28px; padding: var(--space-5) var(--space-9); border: 0; border-radius: var(--radius-control); color: var(--color-surface-variant-text); font-size: var(--font-size-12); font-weight: 500 }
+.lomi-app .a-source-pages > button[aria-selected="true"] { font-weight: 600 }
+.lomi-app .a-source-page { display: flex; flex-direction: column; flex: 1; min-height: 0 }
+.lomi-app .a-source-heading .a-icon-button { width: 24px; height: 24px }
+.lomi-app .a-git-remote-trigger { gap: 0; padding: 0; border-radius: var(--radius-sm); font-size: var(--font-size-11) }
+.lomi-app .a-git-remote-trigger > span { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-5) }
+.lomi-app .a-git-remote-chevron { border-left: var(--border-width) solid var(--color-outline) }
+.lomi-app .a-git-count { color: var(--color-surface-variant-text); font-size: var(--font-size-10); font-weight: 400; font-variant-numeric: tabular-nums }
+.lomi-app .a-git-toolbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: var(--space-8); min-height: 34px; padding: var(--git-toolbar-padding); color: var(--color-surface-variant-text); font-size: var(--font-size-10) }
+.lomi-app .a-git-toolbar > span { display: flex; align-items: center; gap: var(--space-7); white-space: nowrap }
+.lomi-app .a-git-stage-all, .lomi-app .a-commit-button { padding: var(--space-3) var(--space-7); border-radius: var(--radius-sm); font-size: var(--font-size-10) }
+.lomi-app .a-git-repository-bar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: var(--space-12); min-height: 36px; padding: var(--git-repository-padding); font-size: var(--font-size-12) }
+.lomi-app .a-git-branch { display: flex; align-items: center; gap: var(--space-6); min-width: 0 }
+.lomi-app .a-git-branch > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-commit-form { display: flex; flex-direction: column; flex: var(--git-commit-flex); min-height: 0; background: var(--color-background) }
+.lomi-app .a-commit-form textarea { display: block; flex: 1; width: 100%; min-height: 0; padding: var(--git-commit-padding); border: 0; border-radius: 0; resize: none; font-family: var(--font-family-mono); font-size: var(--font-size-11); line-height: 1.6 }
+.lomi-app .a-commit-actions { display: flex; justify-content: flex-end; flex-shrink: 0; padding: var(--space-5) var(--space-8) var(--space-8) }
+.lomi-app .a-git-groups { flex: 1; min-height: 0; overflow: hidden auto; padding-bottom: var(--space-8) }
+.lomi-app .a-git-group > header { display: flex; align-items: center; gap: var(--space-4); min-height: 28px; padding: 0 var(--space-5) 0 var(--space-6); color: var(--color-surface-variant-text) }
+.lomi-app .a-git-group-toggle { display: flex; align-items: center; flex: 1; gap: var(--space-5); min-width: 0; min-height: 28px; padding: 0; text-align: left; font-size: var(--font-size-11) }
+.lomi-app .a-git-group-toggle .a-git-count { margin-left: var(--space-2) }
+.lomi-app .a-count-badge { font-size: var(--font-size-9); display: inline-flex; min-width: 16px; align-items: center; justify-content: center; padding: var(--space-1) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-container-highest); color: var(--color-surface-variant-text) }
+.lomi-app .a-git-file { display: flex; align-items: center; padding: var(--git-file-padding); gap: var(--git-file-gap) }
+.lomi-app .a-git-file-list { margin: 0; padding: 0; list-style: none }
+.lomi-app .a-git-file-open { display: flex; gap: var(--space-7); align-items: center; min-width: 0; min-height: 27px; flex: 1; padding: var(--space-4) 0; font-size: var(--font-size-12); text-align: left }
+.lomi-app .a-git-file-label { display: flex; align-items: baseline; flex: 1; gap: var(--space-6); min-width: 0; overflow: hidden }
+.lomi-app .a-git-file-name, .lomi-app .a-git-file-directory { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-git-file-name { flex: 0 1 auto }
+.lomi-app .a-git-file-directory { flex: 0 10 auto; color: var(--color-surface-variant-text); font-size: var(--font-size-11) }
+.lomi-app .a-git-file-icon { color: var(--color-warning) }
+.lomi-app .a-git-stage-toggle { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 27px; cursor: pointer }
+.lomi-app .a-git-stage-toggle input { appearance: none; display: grid; place-content: center; width: 14px; height: 14px; margin: 0; padding: 0; border: var(--border-width) solid
+    var(--lomi-control-border, var(--color-outline)); border-radius: var(--radius-xs); background: var(--color-background); cursor: pointer }
+.lomi-app .a-git-stage-toggle input:checked { border-color: var(--color-primary); background: var(--color-primary) }
+.lomi-app .a-git-stage-toggle input:checked::after { content: ""; width: 4px; height: 7px; border: solid var(--color-primary-text); border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg) }
+.lomi-app .a-git-clean { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-32) var(--space-12); color: var(--color-surface-variant-text); font-size: var(--font-size-11); text-align: center }
+.lomi-app .a-git-clean p { margin: 0; color: var(--color-surface-text); font-size: var(--font-size-12) }
+.lomi-app .a-commit-file-diff { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0 }
+.lomi-app .a-commit-patch { flex: 1; min-height: 0; overflow: auto }
+.lomi-app .a-working-diff-comparison { flex-shrink: 1000; min-width: 0; overflow: hidden; color: var(--color-muted-text); text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-commit-patch-lines { margin: 0; padding: var(--space-8) 0; font: 12px/1.7 "Cascadia Code",
+    "SFMono-Regular",
+    "Liberation Mono",
+    monospace; tab-size: 4 }
+.lomi-app .a-commit-patch-lines > code { display: block; font: inherit; width: max-content; min-width: 100% }
+.lomi-app .a-diff-line { display: flex; min-height: 1.7em }
+.lomi-app .a-diff-line-number { flex: 0 0 5ch; padding-right: 1ch; text-align: right; color: var(--color-muted-text); user-select: none }
+.lomi-app .a-diff-line-text { padding: 0 var(--space-12) }
+.lomi-app .a-diff-line-addition { background: color-mix(
+    in srgb,
+    var(--lomi-success, var(--terminal-green)) 12%,
+    transparent
+  ) }
+.lomi-app .a-diff-line-addition .a-diff-line-text { color: var(--color-background-text) }
+.lomi-app .a-diff-line-deletion { background: color-mix(in srgb, var(--color-error) 12%, transparent) }
+.lomi-app .a-diff-line-deletion .a-diff-line-text { color: var(--color-background-text) }
+.lomi-app .a-statusbar { display: flex; align-items: center; height: var(--statusbar-height); min-width: 0; flex-shrink: 0; border-top: var(--statusbar-border-width) solid
+    color-mix(in srgb, var(--color-outline) 60%, transparent); background: var(--statusbar-background); gap: var(--statusbar-gap); padding: var(--statusbar-padding); color: var(--color-surface-variant-text); font-size: var(--font-size-11) }
+.lomi-app .a-statusbar .a-icon-button { width: 24px; height: 20px; border-radius: var(--radius-xs) }
+.lomi-app .a-statusbar .a-icon-button[aria-pressed="true"] { background: var(--color-surface-container-high); color: var(--color-surface-text) }
+.lomi-app .a-status-panel-control { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-6) }
+.lomi-app .a-status-panel-control[data-side="left"]
+  + .a-status-panel-control[data-side="left"] { margin-left: calc(-1 * var(--space-4)) }
+.lomi-app .a-status-panel-control[data-side="right"] { order: 4 }
+.lomi-app .a-status-spacer { flex: 1; min-width: 0; order: 2 }
+.lomi-app .a-statusbar > .a-editor-status { order: 3 }
+.lomi-app .a-branch-status { display: inline-flex; align-items: center; flex-shrink: 0; gap: var(--space-6); min-height: 22px; border-radius: var(--radius-xs); font-size: var(--font-size-11); padding: 0 var(--space-6); white-space: nowrap }
+.lomi-app .a-statusbar .a-branch-status[aria-pressed="true"] { background: var(--color-surface-container-high); color: var(--color-surface-text) }
+.lomi-app .a-statusbar .a-branch-status .a-count-badge { min-width: 0; height: auto; margin-left: var(--space-2); padding: 0 0 0 var(--space-8); border-left: var(--border-width) solid var(--color-outline); border-radius: 0; background: transparent; color: var(--color-surface-variant-text); font-size: var(--font-size-11); line-height: 1; font-variant-numeric: tabular-nums }
+.lomi-app .a-settings-panel { display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden }
+.lomi-app .a-settings-layout { padding: var(--settings-layout-padding); gap: var(--settings-gap); display: flex; flex: 1; min-width: 0; min-height: 0 }
+.lomi-app .a-settings-navigation { display: flex; flex: 0 0 max(var(--settings-nav-width), 170px); flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; padding: var(--settings-nav-padding); border-right: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 55%, transparent); background: var(--sidebar-background); scrollbar-gutter: stable }
+.lomi-app .a-settings-nav-group-label { flex: 0 0 auto; margin: var(--space-16) var(--space-12) var(--space-6); color: var(--color-muted-text); font-size: var(--font-size-11); font-weight: 500; line-height: 1.5 }
+.lomi-app .a-settings-nav-item { position: relative; display: flex; align-items: center; flex-shrink: 0; gap: var(--settings-nav-item-gap); min-height: 36px; padding: var(--settings-nav-item-padding); width: 100%; text-align: left; white-space: nowrap; border-radius: var(--radius-control); background: transparent; color: var(--color-surface-variant-text); font-size: var(--font-size-12); font-weight: 500; transition: background-color 140ms ease-out,
+    color 140ms ease-out }
+.lomi-app .a-settings-nav-item > svg { color: var(--color-muted-text) }
+.lomi-app .a-settings-nav-item[aria-current="page"] > svg { color: inherit }
+.lomi-app .a-settings-page { --settings-group-background: color-mix(
+    in srgb,
+    var(--color-surface-container) 65%,
+    var(--color-surface)
+  ); container: settings-page / inline-size; flex: 1; min-width: 0; overflow: hidden scroll; padding: var(--settings-page-padding); scrollbar-gutter: stable; scroll-padding-block: var(--space-24) }
+.lomi-app .a-settings-page-content { width: 100%; max-width: 800px; margin-inline: auto; padding-block: var(--space-8) var(--space-32) }
+.lomi-app .a-settings-page-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-12) var(--space-16); margin-bottom: var(--settings-heading-margin); padding-bottom: var(--space-8) }
+.lomi-app .a-settings-page-title { flex: 1 1 220px; min-width: 0 }
+.lomi-app .a-settings-page-heading h1 { margin: 0 0 var(--space-8); font-size: var(--font-size-22); font-weight: 600; line-height: 1.3; letter-spacing: -0.035em; text-wrap: balance }
+.lomi-app .a-settings-section { margin: 0 0 var(--space-32); min-width: 0 }
+.lomi-app .a-settings-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8) var(--space-12); margin-bottom: var(--space-12); padding-inline: var(--space-2) }
+.lomi-app .a-settings-section-heading > div:first-child { flex: 1 1 200px; min-width: 0 }
+.lomi-app .a-settings-section-heading h2 { display: flex; align-items: baseline; gap: var(--space-8); margin: 0; font-size: var(--font-size-14); font-weight: 550; line-height: 1.4 }
+.lomi-app .a-settings-group { min-width: 0; padding: var(--space-16); border: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 55%, transparent); border-radius: var(--radius-menu); background: var(--settings-group-background) }
+.lomi-app .a-settings-group:has(> .a-setting-row) { padding-block: 0 }
+.lomi-app .a-settings-group > .a-setting-row { min-height: 56px }
+.lomi-app .a-settings-section-body > .a-setting-row:last-child { border-bottom: 0 }
+.lomi-app .a-setting-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-8) var(--space-16); padding: var(--settings-row-padding); border-bottom: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 45%, transparent) }
+.lomi-app .a-setting-label { min-width: 0; font-size: var(--font-size-13); line-height: 1.45; overflow-wrap: anywhere }
+.lomi-app .a-setting-label > label, .lomi-app .a-setting-label > span { display: block; font-weight: 500 }
+.lomi-app .a-setting-label small { display: block; margin-top: var(--space-3); color: var(--color-surface-variant-text); font-size: var(--font-size-12); line-height: 1.5 }
+.lomi-app .a-setting-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-8); min-width: 0; max-width: 100% }
+.lomi-app .a-setting-controls > .a-button { flex-shrink: 0 }
+.lomi-app .a-setting-value { color: var(--color-surface-variant-text); font-size: var(--font-size-12); overflow-wrap: anywhere; user-select: text }
+@container settings-page (max-width: 520px) { .lomi-app .a-setting-row:not(:has(> .a-setting-controls > .a-settings-switch:only-child)) { grid-template-columns: minmax(0, 1fr); align-items: start } }
+@container settings-page (max-width: 520px) { .lomi-app .a-setting-row > .a-setting-controls { justify-content: flex-start } }
+.lomi-app .a-keybinding-controls { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-3) }
+.lomi-app .a-settings-shortcut-search { display: flex; align-items: center; gap: var(--space-8); min-height: 36px; margin-bottom: var(--space-24); padding-inline: var(--space-12); border: var(--border-width) solid var(--color-outline); border-radius: var(--radius-control); background: var(--input-background); color: var(--color-muted-text) }
+.lomi-app .a-settings-shortcut-search[data-focus-within] { outline: var(--focus-width) solid var(--color-accent-text); outline-offset: 1px }
+.lomi-app .a-settings-shortcut-search input { flex: 1; width: 100%; min-width: 0; padding: var(--space-8) 0; border: 0; background: transparent; font-size: var(--font-size-12) }
+.lomi-app .a-settings-shortcut-search input[data-focus-visible] { outline: none }
+.lomi-app .a-settings-switch { appearance: none; position: relative; flex-shrink: 0; width: 36px; height: 22px; margin: 0; padding: 2px; border: var(--border-width) solid var(--color-outline); border-radius: 22px; background: var(--color-surface-container-high); cursor: pointer; transition: background-color 150ms ease-out,
+    border-color 150ms ease-out }
+.lomi-app .a-settings-switch::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--color-surface-text); transition: transform 180ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms ease-out }
+.lomi-app .a-shortcut-recorder { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-4); min-width: 130px; min-height: 34px; padding: var(--space-4) var(--space-6); border: var(--border-width) solid transparent; border-radius: var(--radius-control); background: transparent; font-size: var(--font-size-11); transition: background-color 140ms ease-out,
+    border-color 140ms ease-out }
+.lomi-app .a-shortcut-recorder kbd { display: inline-grid; place-items: center; min-width: 24px; height: 25px; padding-inline: var(--space-6); border: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 80%, transparent); border-radius: var(--radius-xs); background: var(--input-background); box-shadow: 0 1px 0 var(--color-outline); color: var(--color-surface-variant-text); font-family: var(--font-family-mono) }
+.lomi-app .a-settings-panel .a-button { transition: background-color 140ms ease-out,
+    border-color 140ms ease-out }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-settings-nav-item, .lomi-app .a-settings-switch, .lomi-app .a-settings-switch::before, .lomi-app .a-shortcut-recorder, .lomi-app .a-settings-panel .a-button { transition: none } }
+.lomi-app .a-lomi-symbol { display: block; flex-shrink: 0; overflow: visible }
+.lomi-app .a-lomi-symbol-signal { fill: var(--color-primary) }
+.lomi-app .a-keycaps { --keycap-edge: color-mix(in srgb, var(--color-surface-text) 14%, transparent); display: inline-flex; gap: 3px }
+.lomi-app .a-keycaps kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: var(--border-width) solid var(--color-outline); border-radius: 5px; background: var(--color-surface-container); box-shadow: inset 0 -1px 0 var(--keycap-edge); color: var(--color-surface-variant-text); font-family: var(--font-family-mono); font-size: 11px; font-weight: 500; line-height: 1 }
+@container lomi-app (max-width: 600px) { .lomi-app.lomi-app[data-platform="macos"] .a-titlebar > .a-titlebar-project { min-width: 64px; flex-shrink: 1 } }
+@container lomi-app (max-width: 600px) { .lomi-app.lomi-app[data-platform="macos"] .a-titlebar > .a-tab-bar { min-width: 116px } }
+.lomi-app .a-settings-navigation > .a-settings-nav-about { margin-top: auto }
+.lomi-app .a-settings-nav-item[aria-current="page"] { background: var(--lomi-selected, var(--color-surface-container-high)); color: var(--color-surface-text); font-weight: 500 }
+.lomi-app .a-app-shell { border-radius: var(--radius-window); opacity: var(--opacity-window); overflow: hidden }
+.lomi-app .a-settings-layout { background: var(--settings-background) }
+.lomi-app .a-terminal-pane { background: var(--terminal-background); border-radius: var(--radius-pane) }
+.lomi-app .a-app-shell { isolation: isolate; position: relative }
+.lomi-app .a-app-shell::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-app-overlay, transparent),
+      var(--background-app-overlay, transparent)
+    ),
+    var(--background-app-image, none); background-size: var(--background-app-size, cover); background-position: var(--background-app-position, center); background-repeat: var(--background-app-repeat, no-repeat); opacity: var(--background-app-opacity, 1); filter: blur(var(--background-app-blur, 0px)); mix-blend-mode: var(--background-app-blend-mode, normal) }
+.lomi-app .a-terminal-pane { isolation: isolate; position: relative }
+.lomi-app .a-terminal-pane::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-terminal-overlay, transparent),
+      var(--background-terminal-overlay, transparent)
+    ),
+    var(--background-terminal-image, none); background-size: var(--background-terminal-size, cover); background-position: var(--background-terminal-position, center); background-repeat: var(--background-terminal-repeat, no-repeat); opacity: var(--background-terminal-opacity, 1); filter: blur(var(--background-terminal-blur, 0px)); mix-blend-mode: var(--background-terminal-blend-mode, normal) }
+.lomi-app .a-sidebar { isolation: isolate; position: relative }
+.lomi-app .a-sidebar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-sidebar-overlay, transparent),
+      var(--background-sidebar-overlay, transparent)
+    ),
+    var(--background-sidebar-image, none); background-size: var(--background-sidebar-size, cover); background-position: var(--background-sidebar-position, center); background-repeat: var(--background-sidebar-repeat, no-repeat); opacity: var(--background-sidebar-opacity, 1); filter: blur(var(--background-sidebar-blur, 0px)); mix-blend-mode: var(--background-sidebar-blend-mode, normal) }
+.lomi-app .a-titlebar { isolation: isolate; position: relative }
+.lomi-app .a-titlebar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-titlebar-overlay, transparent),
+      var(--background-titlebar-overlay, transparent)
+    ),
+    var(--background-titlebar-image, none); background-size: var(--background-titlebar-size, cover); background-position: var(--background-titlebar-position, center); background-repeat: var(--background-titlebar-repeat, no-repeat); opacity: var(--background-titlebar-opacity, 1); filter: blur(var(--background-titlebar-blur, 0px)); mix-blend-mode: var(--background-titlebar-blend-mode, normal) }
+.lomi-app .a-statusbar { isolation: isolate; position: relative }
+.lomi-app .a-statusbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-statusbar-overlay, transparent),
+      var(--background-statusbar-overlay, transparent)
+    ),
+    var(--background-statusbar-image, none); background-size: var(--background-statusbar-size, cover); background-position: var(--background-statusbar-position, center); background-repeat: var(--background-statusbar-repeat, no-repeat); opacity: var(--background-statusbar-opacity, 1); filter: blur(var(--background-statusbar-blur, 0px)); mix-blend-mode: var(--background-statusbar-blend-mode, normal) }
+.lomi-app .a-settings-layout { isolation: isolate; position: relative }
+.lomi-app .a-settings-layout::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; background-image: linear-gradient(
+      var(--background-settings-overlay, transparent),
+      var(--background-settings-overlay, transparent)
+    ),
+    var(--background-settings-image, none); background-size: var(--background-settings-size, cover); background-position: var(--background-settings-position, center); background-repeat: var(--background-settings-repeat, no-repeat); opacity: var(--background-settings-opacity, 1); filter: blur(var(--background-settings-blur, 0px)); mix-blend-mode: var(--background-settings-blend-mode, normal) }
+.lomi-app .a-git-group { margin: var(--git-section-margin) }
+.lomi-app .a-select-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-width: 0; min-height: 34px; padding: var(--input-padding); border: var(--control-border-width) solid var(--input-border-color); border-radius: var(--radius-control); background: var(--input-background); color: var(--color-surface-text); text-align: left }
+.lomi-app .a-select-trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-select-trigger > svg { color: var(--color-surface-variant-text) }
+.lomi-app .a-select-menu { position: fixed; inset: auto; margin: 0; padding: var(--menu-padding); max-width: calc(calc(var(--app-w) * 100) - 16px); overflow: auto; overscroll-behavior: contain; border: var(--menu-border-width) solid var(--color-outline); border-radius: var(--radius-menu); background: var(--menu-background); color: var(--color-surface-text); box-shadow: var(--shadow-menu); font: var(--font-size-12)/1.4 var(--font-family) }
+.lomi-app .a-select-option { display: flex; align-items: center; justify-content: space-between; gap: var(--menu-item-gap); min-height: 32px; padding: var(--menu-item-padding); border-radius: var(--radius-control); cursor: pointer; text-align: left }
+.lomi-app .a-select-option > span { min-width: 0; overflow-wrap: anywhere }
+.lomi-app .a-select-option[aria-selected="true"] { color: var(--color-background-text); background: var(--color-surface-container-high) }
+.lomi-app .a-select-option.a-is-highlighted:not([aria-disabled="true"]) { background: var(--color-surface-container-highest) }
+.lomi-app .a-select-option > svg { color: var(--color-accent-text) }
+.lomi-app .a-dock-layout, .lomi-app .a-dock-pane-host { width: 100%; height: 100%; min-width: 0; min-height: 0 }
+.lomi-app .a-dock-layout { position: absolute; inset: 0 }
+.lomi-app .a-dock-pane-host { position: relative }
+.lomi-app .a-dock-pane-host > .a-split-child { position: relative; width: 100%; height: 100% }
+.lomi-app .a-dockview-theme-lomi { --dv-group-view-background-color: transparent; --dv-separator-border: transparent }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-icon-button, .lomi-app .a-button, .lomi-app .a-tab, .lomi-app .a-tab-close, .lomi-app .a-workspace-list-heading { transition: none } }
+.lomi-app .a-dock-layout .a-dv-sash { pointer-events: none }
+.lomi-app .a-resource-icon { flex-shrink: 0; overflow: visible }
+.lomi-app .a-file-badge-text { font-weight: 800; letter-spacing: -0.04em }
+.lomi-app .a-cli-agent-icon { display: inline-flex; flex: 0 0 24px; align-items: center; justify-content: center; width: 24px; height: 24px }
+.lomi-app .a-cli-agent-icon-mask { width: 100%; height: 100%; background-color: currentColor; -webkit-mask: var(--cli-agent-icon) center / contain no-repeat; mask: var(--cli-agent-icon) center / contain no-repeat }
+.lomi-app .a-cli-agent-icon > img { display: block; width: 100%; height: 100%; object-fit: contain }
+.lomi-app .a-source-pages > button[aria-selected="true"] { background: var(--tab-background-active); color: var(--color-surface-text) }
+.lomi-app .lomi-body { letter-spacing: 0.002em; font-feature-settings: "ss01",
+    "tnum" 0 }
+.lomi-app .a-terminal-stage { background: var(--color-surface); border: var(--border-width) solid var(--color-outline); border-radius: var(--radius-pane); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); outline: var(--border-width) solid var(--color-outline); outline-offset: calc(var(--border-width) * -1) }
+.lomi-app .a-terminal-pane, .lomi-app .a-terminal-stage .a-split-child { border-radius: 0 }
+.lomi-app .a-sidebar-divider { width: 8px; margin: 0; border-left: 0 }
+.lomi-app .a-sidebar-divider::after { content: ""; position: absolute; inset: 25% 3.5px; border-radius: 1px; background: transparent; transition: background-color 140ms ease-out }
+.lomi-app .a-split-divider[aria-orientation] { background: linear-gradient(var(--color-outline), var(--color-outline))
+    center / 1px 100% no-repeat; transition: background-size 140ms ease-out }
+.lomi-app .a-split-divider[aria-orientation="horizontal"] { background-size: 100% 1px }
+.lomi-app .a-sidebar-heading { color: var(--color-muted-text); font-size: var(--font-size-12); font-weight: 500; letter-spacing: 0; text-transform: none }
+.lomi-app .a-tree-row, .lomi-app .a-workspace-list-heading { border-radius: var(--radius-control) }
+.lomi-app .a-tree-row[data-selected="true"], .lomi-app .a-settings-nav-item[aria-current="page"] { background: var(--color-surface-container-high); color: var(--color-surface-text) }
+.lomi-app .a-tree-entry, .lomi-app .a-tree-entry svg { color: var(--color-surface-variant-text) }
+.lomi-app .a-tree-row[data-selected="true"] .a-tree-entry { color: var(--color-surface-text) }
+.lomi-app .a-project-switcher { height: 30px; background: transparent; font-size: var(--font-size-13); font-weight: 600 }
+.lomi-app .a-tab { border: 0 }
+.lomi-app .a-tab.a-active-tab { background: var(--tab-background-active); box-shadow: inset 0 0 0 var(--border-width)
+    color-mix(in srgb, var(--color-surface-text) 7%, transparent) }
+.lomi-app .a-statusbar { color: var(--color-muted-text) }
+.lomi-app .a-statusbar .a-icon-button { border-radius: var(--radius-sm) }
+.lomi-app .a-button { border-color: transparent; font-weight: 500 }
+.lomi-app .a-button:not(.a-button-primary) { border-color: var(--color-outline) }
+.lomi-app :is(.a-menu, [role="menu"], [role="listbox"]) { backdrop-filter: saturate(140%) blur(18px) }
+.lomi-app h1, .lomi-app h2 { letter-spacing: -0.01em }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-sidebar-divider::after { transition: none } }
+.lomi-app .a-cm-minimap-gutter canvas { opacity: 0.55; transition: opacity 140ms ease-out }
+.lomi-app .a-explorer-panel .a-project-tree-heading { min-height: var(--tree-row-height); margin: 2px 6px 0; padding: var(--tree-heading-padding); border: 0; border-radius: var(--radius-sm); background: transparent }
+.lomi-app .a-explorer-panel .a-file-tree { padding: var(--tree-padding) }
+.lomi-app .a-explorer-panel .a-tree-row { min-height: var(--tree-row-height); height: var(--tree-row-height); margin-block: 1px; border-radius: var(--radius-sm) }
+.lomi-app .a-explorer-panel .a-tree-entry { font-size: var(--font-size-12); gap: var(--tree-entry-gap) }
+.lomi-app .a-explorer-panel .a-tree-row[data-selected="true"] { background: var(--lomi-selected, var(--color-surface-container-high)) }
+.lomi-app .a-source-panel .a-source-heading { min-height: 40px; border-color: color-mix(in srgb, var(--color-outline) 55%, transparent) }
+.lomi-app .a-source-pages > button { font-weight: 600 }
+.lomi-app .a-git-remote-trigger { border: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 65%, transparent) }
+.lomi-app .a-git-remote-trigger > span { padding: 5px 7px }
+.lomi-app .a-git-toolbar { min-height: 38px; padding: var(--git-toolbar-padding) }
+.lomi-app .a-git-group > header { min-height: 32px; padding-inline: 14px }
+.lomi-app .a-git-group-toggle { font-weight: 600 }
+.lomi-app .a-git-file { margin: 1px 8px; padding: var(--git-file-padding); border-radius: var(--radius-sm) }
+.lomi-app .a-git-file-open { min-height: 30px }
+.lomi-app .a-git-file-label { gap: 8px }
+.lomi-app .a-git-file-directory { color: var(--color-muted-text) }
+.lomi-app .a-commit-form { padding: 8px; gap: 6px; border-top: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 55%, transparent); background: transparent }
+.lomi-app .a-commit-form textarea { padding: var(--git-commit-padding); border: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 75%, transparent); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-surface-text); font-family: var(--font-family); font-size: var(--font-size-12); line-height: 1.65 }
+.lomi-app .a-commit-actions { padding: 0 }
+.lomi-app .a-commit-button, .lomi-app .a-git-stage-all { min-height: 26px; padding-inline: 10px; font-size: var(--font-size-11) }
+.lomi-app .a-git-toolbar .a-button.a-git-stage-all { margin-right: -6px; border-color: transparent; background: transparent; color: var(--color-surface-variant-text) }
+.lomi-app .a-git-clean { padding: 24px 16px; line-height: 1.65 }
+.lomi-app .a-commit-patch-lines { font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: 1.75 }
+.lomi-app .a-diff-line-number { color: var(--color-muted-text); font-variant-numeric: tabular-nums }
+.lomi-app .a-file-editor .a-editor-heading { min-height: var(--editor-heading-height); gap: var(--editor-heading-gap); padding: var(--editor-heading-padding); border-bottom: var(--border-width) solid
+    color-mix(in srgb, var(--color-outline) 55%, transparent) }
+.lomi-app .a-editor-path { font-size: var(--font-size-12); color: var(--color-surface-variant-text) }
+.lomi-app .a-editor-heading .a-editor-actions { flex-shrink: 0; gap: 4px }
+.lomi-app .a-editor-heading .a-icon-button { width: 24px; height: 24px }
+.lomi-app .a-editor-heading .a-button { min-height: 22px; padding-block: 0; font-size: var(--font-size-11) }
+.lomi-app .a-editor-status .a-text-button { padding: 3px 5px; border-radius: var(--radius-xs); color: var(--color-surface-variant-text) }
+.lomi-app .a-editor-status .a-icon-button { width: 24px; height: 24px }
+.lomi-app .a-browser-toolbar { gap: 4px; padding: 7px 8px; border-color: color-mix(in srgb, var(--color-outline) 55%, transparent) }
+.lomi-app .a-browser-toolbar input { height: 32px; padding-inline: 10px; border-color: color-mix(in srgb, var(--color-outline) 70%, transparent); background: var(--input-background); font-size: var(--font-size-12) }
+.lomi-app .a-browser-toolbar .a-icon-button { width: 28px; height: 30px }
+.lomi-app .a-browser-message { padding: 8px 12px; line-height: 1.65 }
+.lomi-app kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: var(--border-width) solid var(--color-outline); border-radius: 5px; background: var(--color-surface-container); box-shadow: inset 0 -1px 0
+    color-mix(in srgb, var(--color-surface-text) 14%, transparent); color: var(--color-surface-variant-text); font-family: var(--font-family-mono); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap }
+.lomi-app .a-settings-dialog { --sheet-nav: var(--color-background); --sheet-body: var(--color-surface); --sheet-card: color-mix(
+    in srgb,
+    var(--color-surface-container) 75%,
+    var(--color-surface)
+  ); --sheet-field: var(--color-background); --sheet-line: var(--color-outline); width: min(1240px, calc(calc(var(--app-w) * 100) - 48px)); height: calc(calc(var(--app-h) * 100) - 48px); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: var(--border-width) solid var(--sheet-line); border-radius: 16px; background: var(--sheet-body); color: var(--color-surface-text); box-shadow: 0 40px 120px -30px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(0 0 0 / 0.2) }
+.lomi-app .a-settings-dialog[data-focus], .lomi-app .a-settings-dialog[data-focus-visible] { outline: none }
+.lomi-app .a-settings-dialog[open] { display: flex; animation: a-lomi-sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) }
+.lomi-app .a-settings-dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(6px) }
+.lomi-app .a-settings-dialog[open]::backdrop { animation: a-lomi-sheet-fade 240ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-panel, .lomi-app .a-settings-dialog .a-settings-layout { flex: 1; height: 100%; min-height: 0; margin: 0; padding: 0; gap: 0; background: transparent }
+.lomi-app .a-settings-dialog .a-settings-navigation { flex: 0 0 232px; gap: 1px; padding: var(--space-12) var(--space-10) var(--space-12); border: 0; border-right: var(--border-width) solid var(--sheet-line); background: var(--sheet-nav); scrollbar-gutter: auto }
+.lomi-app .a-settings-dialog .a-settings-nav-search { display: flex; align-items: center; gap: var(--space-10); min-height: 32px; margin: 0 0 var(--space-4); padding: 0 var(--space-10); border: var(--border-width) solid var(--sheet-line); border-radius: 10px; background: var(--color-surface); color: var(--color-muted-text); transition: border-color 140ms ease-out,
+    box-shadow 140ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-nav-search svg { width: 16px; height: 16px }
+.lomi-app .a-settings-dialog .a-settings-nav-search input:not([type="checkbox"]) { flex: 1; min-width: 0; height: 30px; min-height: 0; padding: 0; border: 0; outline: none; background: transparent; box-shadow: none; color: var(--color-surface-text); font-size: var(--font-size-13) }
+.lomi-app .a-settings-dialog .a-settings-nav-search input::-webkit-search-cancel-button { display: none }
+.lomi-app .a-settings-dialog .a-settings-nav-group-label { padding: var(--space-16) var(--space-10) var(--space-4); color: var(--color-muted-text); font-size: var(--font-size-11); font-weight: 500; letter-spacing: 0; text-transform: none }
+.lomi-app .a-settings-dialog .a-settings-nav-item { display: flex; align-items: center; gap: var(--space-10); width: 100%; min-height: 30px; padding: 0 var(--space-10); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-surface-variant-text); font-size: var(--font-size-13); font-weight: 400; text-align: left; transition: background-color 120ms ease-out,
+    color 120ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-nav-item svg { flex: none; width: 16px; height: 16px; color: var(--color-muted-text) }
+.lomi-app .a-settings-dialog .a-settings-nav-item[aria-current="page"] { background: color-mix(in srgb, var(--color-surface-text) 8%, transparent); color: var(--color-surface-text); font-weight: 500 }
+.lomi-app .a-settings-dialog .a-settings-nav-item[aria-current="page"] svg { color: var(--color-surface-text) }
+.lomi-app .a-settings-dialog .a-settings-nav-item:disabled { opacity: 0.4 }
+.lomi-app .a-settings-dialog .a-settings-nav-about { margin-top: auto }
+.lomi-app .a-settings-dialog .a-settings-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0 }
+.lomi-app .a-settings-dialog .a-settings-topbar { display: flex; flex: none; align-items: center; justify-content: space-between; height: 52px; padding: 0 var(--space-12) 0 var(--space-32); border-bottom: var(--border-width) solid var(--sheet-line) }
+.lomi-app .a-settings-dialog .a-settings-breadcrumb { display: flex; align-items: center; gap: var(--space-10); margin: 0; color: var(--color-muted-text); font-size: var(--font-size-13) }
+.lomi-app .a-settings-dialog .a-settings-breadcrumb [aria-current] { color: var(--color-surface-text); font-weight: 500 }
+.lomi-app .a-settings-dialog .a-settings-close { width: 32px; height: 32px; border-radius: 10px; color: var(--color-muted-text) }
+.lomi-app .a-settings-dialog .a-settings-close svg { width: 18px; height: 18px }
+.lomi-app .a-settings-dialog .a-settings-page { --settings-group-background: var(--sheet-card); flex: 1; min-height: 0; margin: 0; padding: var(--space-32) var(--space-32) 72px; overflow: hidden auto; border: 0; border-radius: 0; background: transparent }
+.lomi-app .a-settings-dialog .a-settings-page-content { max-width: 760px; margin-inline: auto }
+.lomi-app .a-settings-dialog .a-settings-page-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin: 0 0 var(--space-28) }
+.lomi-app .a-settings-dialog .a-settings-page-heading:not(:has(.a-settings-page-actions)) { display: none }
+.lomi-app .a-settings-dialog .a-settings-page-title h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.lomi-app .a-settings-dialog .a-settings-section { margin: 0 }
+.lomi-app .a-settings-dialog
+  :is(.a-settings-section, .a-settings-disclosure, .a-settings-notice)
+  + :is(.a-settings-section, .a-settings-disclosure) { margin-top: var(--space-32) }
+.lomi-app .a-settings-dialog .a-settings-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); margin: 0 0 var(--space-10); padding: 0 }
+.lomi-app .a-settings-dialog .a-settings-section-heading h2 { margin: 0; color: var(--color-surface-text); font-size: var(--font-size-15); font-weight: 600; letter-spacing: -0.012em; line-height: 1.3 }
+.lomi-app .a-settings-dialog
+  :is(
+    .a-settings-group,
+    .a-settings-disclosure,
+    .a-settings-list-card,
+    .a-catalog-list
+  ) { overflow: hidden; padding: 0; border: var(--border-width) solid var(--sheet-line); border-radius: 12px; background: var(--sheet-card); box-shadow: none }
+.lomi-app .a-settings-dialog .a-setting-row { display: flex; align-items: center; gap: var(--space-24); min-height: 62px; margin: 0; padding: var(--space-14) var(--space-24) }
+.lomi-app .a-settings-dialog .a-settings-group > * + * { border-top: var(--border-width) solid var(--sheet-line) }
+.lomi-app .a-settings-dialog .a-setting-label { flex: 1; min-width: 0; font-size: var(--font-size-14); line-height: 1.4 }
+.lomi-app .a-settings-dialog .a-setting-label :is(label, strong, span):first-child { color: var(--color-surface-text); font-size: var(--font-size-14); font-weight: 500 }
+.lomi-app .a-settings-dialog .a-setting-controls { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: var(--space-8) }
+.lomi-app .a-settings-dialog .a-setting-value { color: var(--color-muted-text); font-size: var(--font-size-14) }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="color"]
+      ),
+    select,
+    textarea,
+    .a-select-trigger
+  ) { min-height: 36px; border: var(--border-width) solid var(--sheet-line); border-radius: 10px; background: var(--sheet-field); color: var(--color-surface-text); font-size: var(--font-size-14); box-shadow: none; transition: border-color 140ms ease-out,
+    box-shadow 140ms ease-out }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="color"]
+      ),
+    select,
+    textarea,
+    .a-select-trigger
+  )[data-focus-visible] { outline: none; border-color: var(--lomi-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lomi-focus) 18%, transparent) }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(.a-settings-shortcut-search, .a-catalog-search, .a-agent-client-search-field) { display: flex; align-items: center; gap: var(--space-10); min-height: 40px; padding: 0 var(--space-14); border: var(--border-width) solid var(--sheet-line); border-radius: 12px; background: var(--sheet-field); color: var(--color-muted-text); box-shadow: none }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(
+    .a-settings-shortcut-search,
+    .a-catalog-search,
+    .a-agent-client-search-field
+  )[data-focus-within] { border-color: var(--lomi-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lomi-focus) 18%, transparent) }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(.a-settings-shortcut-search, .a-catalog-search, .a-agent-client-search-field)
+  > svg { position: static; flex: none; width: 16px; height: 16px; transform: none }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(.a-settings-shortcut-search, .a-catalog-search, .a-agent-client-search-field)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ), .lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(.a-settings-shortcut-search, .a-catalog-search, .a-agent-client-search-field)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ):is(:hover, [data-focus-visible]) { flex: 1; width: auto; min-width: 0; min-height: 0; height: 38px; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none }
+.lomi-app .a-settings-dialog .a-settings-page input::-webkit-search-cancel-button { display: none }
+.lomi-app .a-settings-dialog .a-settings-page .a-button { min-height: 34px; padding: 0 var(--space-14); gap: var(--space-8); border-radius: 10px; font-size: var(--font-size-14); font-weight: 500; box-shadow: none; transition: background-color 120ms ease-out,
+    border-color 120ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-page .a-button svg { width: 15px; height: 15px }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  .a-button:not(.a-button-primary):not(.a-button-danger):not(.a-text-error):not(
+    .a-danger
+  ) { border: var(--border-width) solid var(--sheet-line); background: var(--color-surface-container); color: var(--color-surface-text) }
+.lomi-app .a-settings-dialog .a-settings-switch { width: 40px; height: 24px; padding: 2px; border: 0; border-radius: 24px; background: var(--color-surface-container-highest) }
+.lomi-app .a-settings-dialog .a-settings-switch::before { width: 20px; height: 20px; background: #ffffff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35) }
+@container lomi-app (max-width: 860px) { .lomi-app .a-settings-dialog .a-settings-navigation { flex-basis: 210px } }
+@container lomi-app (max-width: 860px) { .lomi-app .a-settings-dialog .a-settings-page { padding-inline: var(--space-20) } }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-settings-dialog[open], .lomi-app .a-settings-dialog[open]::backdrop { animation: none } }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-settings-dialog .a-settings-nav-item { transition: none } }
+.lomi-app .a-settings-dialog .a-settings-nav-group-label { margin: 0 }
+.lomi-app .a-settings-dialog .a-settings-toast-region { position: absolute; right: 24px; bottom: 20px; z-index: 2; pointer-events: none }
+.lomi-app .a-settings-dialog .a-settings-main { position: relative }
+.lomi-app .a-settings-dialog .a-settings-page-content { animation: a-settings-page-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) }
+.lomi-app .a-settings-dialog .a-settings-breadcrumb [aria-current] { animation: a-settings-fade 180ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-nav-item svg { transition: color 120ms ease-out,
+    transform 160ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-nav-item[aria-current="page"] svg { transform: scale(1.06) }
+.lomi-app .a-settings-dialog .a-settings-page .a-button, .lomi-app .a-settings-dialog .a-settings-close { transition: background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 100ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-switch { transition: background-color 180ms ease-out }
+.lomi-app .a-settings-dialog .a-settings-switch::before { transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    width 160ms ease-out }
+.lomi-app .a-settings-dialog .a-setting-row { transition: background-color 140ms ease-out }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-settings-dialog *, .lomi-app .a-settings-dialog *::before { animation-duration: 1ms !important; transition-duration: 1ms !important } }
+.lomi-app .a-settings-dialog .a-keybindings-toolbar { display: flex; align-items: center; gap: var(--space-10); margin: 0 0 var(--space-28) }
+.lomi-app .a-settings-dialog .a-keybindings-toolbar .a-settings-shortcut-search { flex: 1; margin: 0 }
+.lomi-app .a-settings-dialog .a-keybindings-toolbar > .a-button { flex: none; min-height: 40px; border-radius: 12px }
+.lomi-app .a-settings-dialog .a-keybinding-controls { display: flex; align-items: center; gap: var(--space-4) }
+.lomi-app .a-settings-dialog
+  .a-keybinding-row
+  .a-shortcut-recorder:not(.a-keybinding-draft-keys) { min-height: 30px; padding: 0 var(--space-4); border: var(--border-width) solid transparent; border-radius: 9px; background: transparent; transition: border-color 140ms ease-out,
+    background-color 140ms ease-out }
+.lomi-app .a-settings-dialog .a-keybinding-row-action { width: 28px; height: 28px; opacity: 0; transition: opacity 140ms ease-out }
+.lomi-app .a-settings-dialog .a-keybinding-row-action:disabled { visibility: hidden }
+.lomi-app .a-settings-dialog { --sheet-field: color-mix(
+    in srgb,
+    var(--color-surface-text) 3.5%,
+    var(--sheet-card)
+  ) }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="color"]
+      ),
+    select,
+    textarea,
+    .a-select-trigger
+  ) { min-height: 34px; border-radius: 9px; font-size: var(--font-size-13) }
+.lomi-app .a-settings-dialog
+  .a-settings-page
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="color"]
+      ),
+    textarea
+  ) { padding-inline: var(--space-12) }
+.lomi-app .a-settings-dialog .a-settings-page { overflow-y: auto; scrollbar-gutter: stable both-edges }
+.lomi-app.lomi-app { --font-family: "Mona Sans", ui-sans-serif, system-ui, sans-serif; --font-family-mono: "Geist Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace; --font-size: 13px; --density: 1; --border-width: 1px; --focus-width: 2px; --icon-stroke-width: 1.5; --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-control: 8px; --radius-tab: 8px; --radius-menu: 12px; --radius-window: 0px; --radius-pane: 12px; --opacity-disabled: 0.4; --opacity-window: 1; --titlebar-height: 46px; --statusbar-height: 32px; --tab-height: 30px; --tab-min-width: 104px; --tab-max-width: 220px; --titlebar-background: var(--color-background); --sidebar-background: var(--color-background); --statusbar-background: var(--color-background); --settings-background: var(--color-surface); --menu-background: var(--lomi-raised); --input-background: var(--color-surface-container); --button-background: var(--color-surface-container); --sidebar-min-width: 180px; --settings-nav-width: clamp(180px, calc(var(--app-w) * 16), 216px); --settings-page-padding: clamp(16px, calc(var(--app-w) * 3), 28px) clamp(16px, calc(var(--app-w) * 4), 40px); --tree-row-height: 28px; --tree-indent: 14px; --icon-button-size: 28px; --scrollbar-width: 8px; --scrollbar-height: 5px; --terminal-padding: 12px 14px; --terminal-background: var(--color-surface); --terminal-green: var(--lomi-success); --font-size-9: calc(var(--font-size) * 0.692308); --font-size-10: calc(var(--font-size) * 0.769231); --font-size-11: calc(var(--font-size) * 0.846154); --font-size-12: calc(var(--font-size) * 0.923077); --font-size-13: calc(var(--font-size) * 1); --font-size-14: calc(var(--font-size) * 1.076923); --font-size-15: calc(var(--font-size) * 1.153846); --font-size-22: calc(var(--font-size) * 1.692308); --space-1: calc(1px * var(--density)); --space-2: calc(2px * var(--density)); --space-3: calc(3px * var(--density)); --space-4: calc(4px * var(--density)); --space-5: calc(5px * var(--density)); --space-6: calc(6px * var(--density)); --space-7: calc(7px * var(--density)); --space-8: calc(8px * var(--density)); --space-9: calc(9px * var(--density)); --space-10: calc(10px * var(--density)); --space-12: calc(12px * var(--density)); --space-14: calc(14px * var(--density)); --space-16: calc(16px * var(--density)); --space-20: calc(20px * var(--density)); --space-24: calc(24px * var(--density)); --space-28: calc(28px * var(--density)); --space-32: calc(32px * var(--density)); --app-padding: 0px; --app-gap: 0px; --work-area-padding: 0 var(--space-8) var(--space-2); --work-area-gap: 0px; --stage-padding: 0px; --pane-spacing: 0px; --sidebar-padding: 0px; --radius-sidebar: 0px; --sidebar-section-gap: 0px; --radius-editor: var(--radius-pane); --git-section-margin: 0px; --settings-gap: 0px; --settings-layout-padding: 0px; --titlebar-padding-left: var(--space-8); --titlebar-gap: var(--space-4); --tab-bar-gap: var(--space-6); --tab-gap: var(--space-2); --tab-padding: 0 var(--space-5) 0 var(--space-9); --sidebar-heading-height: 36px; --sidebar-heading-padding: 0 var(--space-8) 0 var(--space-12); --tree-heading-padding: var(--space-6) var(--space-8); --tree-padding: var(--space-2) var(--space-6) var(--space-12); --tree-entry-gap: var(--space-6); --terminal-heading-padding: var(--space-4) var(--space-12) 0; --terminal-heading-align: center; --terminal-title-gap: var(--space-8); --editor-heading-gap: var(--space-8); --editor-heading-padding: 0 var(--space-6) 0 var(--space-12); --editor-heading-height: 26px; --editor-font-family: "Geist Mono", "JetBrains Mono", var(--font-family-mono); --editor-font-size: var(--font-size-14); --editor-line-height: 1.6; --editor-background: var(--color-surface); --editor-foreground: var(--color-background-text); --editor-gutter-background: var(--editor-background); --editor-gutter-foreground: var(--color-muted-text); --editor-active-line: var(--color-surface-container); --editor-selection: var(--lomi-selection); --editor-cursor: var(--lomi-cursor); --editor-content-padding: var(--space-6) 0; --editor-line-padding: 0 var(--space-12); --button-padding: var(--space-6) var(--space-14); --button-gap: var(--space-7); --menu-padding: var(--space-5); --menu-item-padding: var(--space-6) var(--space-10); --menu-item-gap: var(--space-8); --statusbar-gap: var(--space-10); --statusbar-padding: 0 var(--space-12) 2px; --settings-nav-padding: var(--space-12) var(--space-8); --settings-nav-item-padding: var(--space-7) var(--space-10); --settings-nav-item-gap: var(--space-9); --settings-heading-margin: var(--space-24); --settings-row-padding: var(--space-12) 0; --git-toolbar-padding: var(--space-4) var(--space-14); --git-repository-padding: var(--space-4) var(--space-8) var(--space-4) var(--space-14); --git-commit-flex: 0 0 clamp(112px, calc(var(--app-h) * 21), 184px); --git-commit-padding: var(--space-10); --git-file-padding: 0 var(--space-6); --git-file-gap: var(--space-4); --titlebar-border-width: 0px; --statusbar-border-width: 0px; --tab-border-width: var(--border-width); --control-border-width: var(--border-width); --menu-border-width: var(--border-width); --editor-heading-border-width: var(--border-width); --pane-border: 0px solid var(--color-outline); --pane-shadow: none; --editor-border: var(--pane-border); --editor-shadow: var(--pane-shadow); --editor-overflow: hidden; --input-padding: var(--space-6) var(--space-10); --sidebar-max-width: 520px; --input-border-color: var(--lomi-control-border); --color-primary: #B9F500; --color-primary-text: #000000; --color-background: #000000; --color-background-text: #F5F5F5; --color-surface: #0a0a0a; --color-surface-text: #F5F5F5; --color-surface-variant: #141414; --color-surface-variant-text: #b5b5b5; --color-outline: #242424; --color-surface-container: #141414; --color-surface-container-high: #1d1d1d; --color-surface-container-highest: #292929; --color-primary-container: #1A2400; --color-secondary: #919191; --color-error: #FF5C5C; --color-warning: #FFB224; --color-info: #AE8DFF; --color-accent-text: #AE8DFF; --color-muted-text: #919191; --shadow-menu: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.4); --color-backdrop: #000000A6; --lomi-control-border: #2e2e2e; --lomi-focus: #AE8DFF; --lomi-selection: #2A0F6E; --lomi-selection-text: #F3EEFF; --lomi-success: #3DD68C; --lomi-raised: #151515; --lomi-cursor: #B9F500; --lomi-selected: #1d1d1d; --tab-background-active: var(--color-surface-container-high); --syntax-keyword-color: var(--color-info); --syntax-keyword-font-weight: 600; --syntax-variable-color: var(--editor-foreground); --syntax-property-color: var(--color-background-text); --syntax-operator-color: var(--color-surface-variant-text); --syntax-punctuation-color: var(--color-surface-variant-text) }
+.lomi-app textarea[data-focus-visible], .lomi-app [tabindex][data-focus-visible], .lomi-app input[data-focus-visible] { outline-color: var(--lomi-focus) }
+.lomi-app ::selection { background: var(--lomi-selection); color: var(--lomi-selection-text) }
+.lomi-app .a-tab { color: var(--color-surface-variant-text) }
+.lomi-app .a-button { font-weight: 500 }
+.lomi-app .a-commit-form .a-commit-button { width: 100%; min-height: 30px; padding: var(--space-6) var(--space-12); gap: var(--space-6); border: 0px; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-primary-text); font-size: var(--font-size-12); font-weight: 600 }
+.lomi-app .a-commit-form .a-commit-button:disabled { opacity: 1; background: var(--color-surface-container-high); color: var(--color-surface-variant-text) }
+.lomi-app .a-commit-form .a-commit-button > svg { width: 14px; height: 14px; stroke-width: 2 }
+.lomi-app .a-terminal-title-box { border-color: var(--color-outline); background: var(--terminal-background); box-shadow: none }
+.lomi-app .a-tab.a-active-tab { background: var(--tab-background-active); border-color: var(--color-outline); color: var(--color-surface-text) }
+.lomi-app .a-tab.a-active-tab::after { display: none }
+.lomi-app input:not([type="checkbox"]):not([type="radio"]), .lomi-app textarea, .lomi-app .a-select-trigger { border-color: var(--lomi-control-border) }
+.lomi-app .a-agent-usage-trigger { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto; width: max-content; max-width: min(calc(var(--app-w) * 44), 440px); min-width: 0; height: var(--icon-button-size); padding: 0 var(--space-8); margin-inline-end: var(--space-8); border: var(--control-border-width) solid transparent; border-radius: var(--radius-control); background: var(--color-surface-container); color: var(--color-surface-variant-text); font-size: var(--font-size-11); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-app-region: no-drag; -webkit-user-select: none; user-select: none }
+.lomi-app .a-agent-usage-trigger-list { display: flex; align-items: center; flex: 0 1 auto; width: max-content; max-width: 100%; min-width: 0; gap: 6px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none }
+.lomi-app .a-agent-usage-trigger-list::-webkit-scrollbar { display: none }
+.lomi-app .a-agent-usage-summary { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 3px; color: var(--color-surface-variant-text); white-space: nowrap }
+.lomi-app .a-agent-usage-summary .a-cli-agent-icon { flex: 0 0 13px; width: 13px; height: 13px }
+.lomi-app .a-agent-usage-trigger-value { font-variant-numeric: tabular-nums }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-agent-usage-trigger { transition: none } }
+.lomi-app .a-titlebar-account-control { display: inline-flex; align-items: center; flex: 0 0 auto; height: var(--icon-button-size); border: var(--control-border-width) solid transparent; border-radius: var(--radius-control); background: var(--color-surface-container); color: var(--color-surface-variant-text); -webkit-app-region: no-drag }
+.lomi-app .a-titlebar-account { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 0; height: 100%; padding: 0 var(--space-8); border: 0; border-radius: 0; background: transparent; color: inherit; font-size: var(--font-size-11); font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-app-region: no-drag; -webkit-user-select: none; user-select: none }
+.lomi-app .a-titlebar-account-menu-trigger { width: 24px; padding: 0; border-radius: 0 var(--radius-control) var(--radius-control) 0 }
+.lomi-app .a-titlebar-account-sign-in { padding-inline: var(--space-10); border-radius: var(--radius-control) 0 0 var(--radius-control) }
+@layer theme { .lomi-app.lomi-app { --radius-xs: 0.125rem; --radius-sm: 0.25rem; --radius-md: 0.375rem; --color-background: var(--lomi-remote-color-background); --color-surface: var(--lomi-remote-color-surface); --color-secondary: var(--lomi-remote-color-secondary); --color-primary-container: var(--lomi-remote-color-primary-container); --color-warning: var(--lomi-remote-color-warning); --color-backdrop: var(--lomi-remote-color-backdrop); --shadow-menu: var(--lomi-remote-shadow-menu); --radius-control: var(--lomi-remote-radius-control) } }
+.lomi-app.lomi-app { color-scheme: dark; --lomi-remote-radius-control: 8px; --lomi-remote-color-background: #000000; --lomi-remote-color-surface: #020202; --lomi-remote-color-secondary: #bdbdbd; --lomi-remote-color-primary-container: #1a2400; --lomi-remote-color-warning: #ffb224; --lomi-remote-shadow-menu: 0 12px 32px -8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.04); --lomi-remote-color-backdrop: #000000a6 }
+@layer utilities { .lomi-app .a-invisible { visibility: hidden } }
+@layer utilities { .lomi-app .a-visible { visibility: visible } }
+.lomi-app .a-dv-tab { flex-shrink: 0 }
+.lomi-app .a-dv-tab.a-dv-active-tab .a-dv-default-tab .a-dv-default-tab-action { visibility: visible }
+.lomi-app .a-dv-tab .a-dv-default-tab { position: relative; height: 100%; width: 100%; display: flex; align-items: center; white-space: nowrap; text-overflow: ellipsis }
+.lomi-app .a-dv-tab .a-dv-default-tab .a-dv-default-tab-content { flex-grow: 1; margin-right: 4px }
+.lomi-app .a-dv-tab .a-dv-default-tab .a-dv-default-tab-action { padding: 4px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: none; background: none; color: inherit; font: inherit; cursor: pointer }
+.lomi-app .a-dv-tabs-container { display: flex; position: relative; height: 100%; overflow: auto; scrollbar-width: thin }
+.lomi-app .a-dv-tabs-container { will-change: scroll-position; transform: translate3d(0, 0, 0); overscroll-behavior: contain; touch-action: pan-x }
+.lomi-app .a-dv-tabs-container::-webkit-scrollbar { height: 3px }
+.lomi-app .a-dv-tabs-container::-webkit-scrollbar-track { background: transparent }
+.lomi-app .a-dv-tabs-container::-webkit-scrollbar-thumb { background: var(--dv-tabs-container-scrollbar-color) }
+.lomi-app .a-dv-scrollable > .a-dv-tabs-container { overflow: hidden }
+.lomi-app .a-dv-tab { user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; outline: none; padding: 0.25rem 0.5rem; cursor: pointer; position: relative; box-sizing: border-box; font-size: var(--dv-tab-font-size); margin: var(--dv-tab-margin); touch-action: none }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-dv-tab { transition: none !important } }
+.lomi-app .a-dv-tabs-and-actions-container { display: flex; background-color: var(--dv-tabs-and-actions-container-background-color); flex-shrink: 0; box-sizing: border-box; height: var(--dv-tabs-and-actions-container-height); font-size: var(--dv-tabs-and-actions-container-font-size) }
+.lomi-app .a-dv-tabs-and-actions-container .a-dv-void-container { display: flex; flex-grow: 1; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; touch-action: none }
+.lomi-app .a-dv-tabs-and-actions-container .a-dv-right-actions-container { display: flex }
+.lomi-app .a-dv-dockview { position: relative; background-color: var(--dv-group-view-background-color) }
+.lomi-app .a-dv-groupview.a-dv-active-group > .a-dv-tabs-and-actions-container .a-dv-tabs-container > .a-dv-tab.a-dv-active-tab { background-color: var(--dv-activegroup-visiblepanel-tab-background-color); color: var(--dv-activegroup-visiblepanel-tab-color) }
+.lomi-app .a-dv-groupview.a-dv-inactive-group > .a-dv-tabs-and-actions-container .a-dv-tabs-container > .a-dv-tab.a-dv-active-tab { background-color: var(--dv-inactivegroup-visiblepanel-tab-background-color); color: var(--dv-inactivegroup-visiblepanel-tab-color) }
+.lomi-app .a-dv-groupview { display: flex; height: 100%; background-color: var(--dv-group-view-background-color); overflow: hidden; flex-direction: column }
+.lomi-app .a-dv-groupview > .a-dv-content-container { flex-grow: 1; min-height: 0; outline: none }
+.lomi-app .a-dv-grid-view, .lomi-app .a-dv-branch-node { height: 100%; width: 100% }
+.lomi-app .a-dv-floating-overlay-host { position: absolute; pointer-events: none }
+.lomi-app .a-dv-scrollable { position: relative; overflow: hidden }
+.lomi-app .a-dv-scrollable .a-dv-scrollbar { position: absolute; border-radius: 2px; background-color: transparent; will-change: background-color, transform; transform: translate3d(0, 0, 0); backface-visibility: hidden; transition-property: background-color; transition-timing-function: ease-in-out; transition-duration: 1s; transition-delay: 0s }
+.lomi-app .a-dv-scrollable .a-dv-scrollbar-horizontal { bottom: 0px; left: 0px; height: 4px }
+.lomi-app .a-dv-split-view-container { position: relative; overflow: hidden; height: 100%; width: 100% }
+.lomi-app .a-dv-split-view-container.a-dv-horizontal { height: 100% }
+.lomi-app .a-dv-split-view-container.a-dv-horizontal > .a-dv-sash-container > .a-dv-sash { height: 100%; width: 4px }
+.lomi-app .a-dv-split-view-container.a-dv-horizontal > .a-dv-sash-container > .a-dv-sash.a-dv-enabled { cursor: ew-resize }
+.lomi-app .a-dv-split-view-container.a-dv-horizontal > .a-dv-view-container > .a-dv-view:not(:first-child)::before { height: 100%; width: 1px }
+.lomi-app .a-dv-split-view-container.a-dv-vertical { width: 100% }
+.lomi-app .a-dv-split-view-container.a-dv-vertical > .a-dv-sash-container > .a-dv-sash { width: 100%; height: 4px }
+.lomi-app .a-dv-split-view-container.a-dv-vertical > .a-dv-sash-container > .a-dv-sash.a-dv-enabled { cursor: ns-resize }
+.lomi-app .a-dv-split-view-container.a-dv-vertical > .a-dv-view-container > .a-dv-view { width: 100% }
+.lomi-app .a-dv-split-view-container.a-dv-vertical > .a-dv-view-container > .a-dv-view:not(:first-child)::before { height: 1px; width: 100% }
+.lomi-app .a-dv-split-view-container .a-dv-sash-container { height: 100%; width: 100%; position: absolute }
+.lomi-app .a-dv-split-view-container .a-dv-sash-container .a-dv-sash { position: absolute; z-index: 99; outline: none; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; touch-action: none; background-color: var(--dv-sash-color, transparent) }
+.lomi-app .a-dv-split-view-container .a-dv-view-container { position: relative; height: 100%; width: 100% }
+.lomi-app .a-dv-split-view-container .a-dv-view-container .a-dv-view { height: 100%; box-sizing: border-box; overflow: auto; position: absolute }
+.lomi-app .a-dv-split-view-container.a-dv-separator-border .a-dv-view:not(:first-child)::before { content: " "; position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; background-color: var(--dv-separator-border) }
+.lomi-app .a-dv-svg { display: inline-block; fill: currentcolor; line-height: 1; stroke: currentcolor; stroke-width: 0 }
+.lomi-app .a-xterm { cursor: text; position: relative; user-select: none; -ms-user-select: none; -webkit-user-select: none }
+.lomi-app .a-xterm.a-focus { outline: none }
+.lomi-app .a-xterm .a-xterm-viewport { background-color: #000; overflow-y: scroll; cursor: default; position: absolute; right: 0; left: 0; top: 0; bottom: 0 }
+.lomi-app .a-xterm .a-xterm-screen { position: relative }
+.lomi-app .a-xterm .a-xterm-scrollable-element > .a-scrollbar { cursor: default }
+.lomi-app .a-xterm .a-xterm-scrollable-element > .a-visible { opacity: 1; background: rgba(0,0,0,0); transition: opacity 100ms linear; z-index: 11 }
+.lomi-app .a-xterm .a-xterm-scrollable-element > .a-invisible { opacity: 0; pointer-events: none }
+.lomi-app .a-xterm .a-xterm-scrollable-element > .a-invisible.a-fade { transition: opacity 800ms linear }
+.lomi-app .a-thread-pane { flex: 1 1 auto; width: 100%; --thread-accent: var(--color-primary); --thread-line: color-mix(in srgb, var(--color-outline) 55%, transparent); display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; background: var(--color-surface); color: var(--color-surface-text); font-size: var(--font-size-13); line-height: 1.6 }
+.lomi-app .a-thread-header { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-2); min-height: 28px; padding: 0 var(--space-6) 0 var(--space-12); border-bottom: 1px solid
+    var(--thread-line, var(--sheet-line, var(--color-outline))); font-size: var(--font-size-12) }
+.lomi-app .a-thread-header .a-icon-button { width: 24px; height: 24px }
+.lomi-app :not(.a-split-child) > .a-thread-pane > .a-thread-header { position: absolute; z-index: 2; top: var(--space-6); right: var(--space-14); min-height: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface); box-shadow: 0 0 6px 6px var(--color-surface) }
+.lomi-app :not(.a-split-child) > .a-thread-pane .a-thread-title { display: none }
+.lomi-app :not(.a-split-child) > .a-thread-pane .a-thread-column { padding-top: 40px }
+.lomi-app .a-thread-title { flex: 1; min-width: 0; margin-right: var(--space-8); font: inherit; font-weight: 600 }
+.lomi-app .a-thread-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-thread-body { display: flex; flex: 1; min-height: 0 }
+.lomi-app .a-thread-main { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0 }
+.lomi-app .a-thread-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; overflow-anchor: none }
+.lomi-app .a-thread-column, .lomi-app .a-thread-dock { width: 100%; max-width: 760px; margin: 0 auto; padding-inline: var(--space-16); box-sizing: border-box }
+.lomi-app .a-thread-column { display: flex; flex-direction: column; gap: var(--space-12); padding-block: var(--space-24) var(--space-16) }
+.lomi-app .a-thread-dock { display: flex; flex-direction: column; flex-shrink: 0; gap: var(--space-8); padding-bottom: var(--space-16) }
+.lomi-app .a-thread-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); color: var(--color-muted-text); text-align: center }
+.lomi-app .a-thread-empty p { margin: 0 }
+.lomi-app .a-thread-empty > .a-lomi-symbol { margin-bottom: var(--space-14); color: var(--color-surface-text) }
+.lomi-app .a-thread-empty .a-thread-empty-title { margin-bottom: var(--space-4); color: var(--color-surface-text); font-size: 20px; font-weight: 600; letter-spacing: -0.015em }
+.lomi-app .a-thread-note { margin: 0; color: var(--color-muted-text); font-size: var(--font-size-12) }
+.lomi-app .a-thread-msg-user { display: flex; justify-content: flex-end }
+.lomi-app .a-thread-bubble { max-width: 85%; padding: var(--space-8) var(--space-14); border-radius: 14px; background: var(--color-surface-container); overflow-wrap: anywhere; white-space: pre-wrap }
+.lomi-app .a-thread-msg-assistant { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0 }
+.lomi-app .a-thread-prose { overflow-wrap: anywhere }
+.lomi-app .a-thread-prose > :first-child { margin-top: 0 }
+.lomi-app .a-thread-prose > :last-child { margin-bottom: 0 }
+.lomi-app .a-thread-prose p, .lomi-app .a-thread-prose ul { margin: 0 0 var(--space-12) }
+.lomi-app .a-thread-prose :is(ul, ol) { padding-left: var(--space-20) }
+.lomi-app .a-thread-prose li + li { margin-top: var(--space-4) }
+.lomi-app .a-thread-prose li::marker { color: var(--color-muted-text) }
+.lomi-app .a-thread-prose :not(pre) > code { padding: 1px 5px; border-radius: 6px; background: var(--color-surface-container); font-family: var(--font-family-mono); font-size: 0.9em }
+.lomi-app .a-thread-msg-assistant[data-streaming]
+  .a-thread-prose:last-child
+  > :last-child::after, .lomi-app .a-thread-msg-assistant[data-streaming] .a-thread-prose:last-child:empty::after { content: ""; display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; border-radius: 2px; background: var(--thread-accent); vertical-align: text-bottom; animation: a-thread-caret 1s steps(2, start) infinite }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-thread-msg-assistant[data-streaming]
+    .a-thread-prose:last-child
+    > :last-child::after, .lomi-app .a-thread-msg-assistant[data-streaming] .a-thread-prose:last-child:empty::after { animation: none } }
+.lomi-app .a-thread-code { margin: 0 0 var(--space-12); overflow: hidden; border: 1px solid var(--thread-line, var(--sheet-line, var(--color-outline))); border-radius: 10px; background: var(--color-background) }
+.lomi-app .a-thread-code-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12); color: var(--color-muted-text); font-family: var(--font-family-mono); font-size: var(--font-size-11) }
+.lomi-app .a-thread-code pre { margin: 0; padding: 0 var(--space-12) var(--space-12); overflow-x: auto; font-family: var(--font-family-mono); font-size: var(--font-size-12); line-height: 1.55 }
+.lomi-app .a-thread-code-copy { display: inline-flex; align-items: center; gap: var(--space-4); padding: 2px var(--space-8); border: 0; border-radius: 6px; background: transparent; color: var(--color-muted-text); font: inherit; font-size: var(--font-size-11); cursor: pointer }
+.lomi-app .a-thread-composer { position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-10) var(--space-10) var(--space-8); border: 1px solid var(--thread-line, var(--sheet-line, var(--color-outline))); border-radius: 16px; background: var(--color-surface-container) }
+.lomi-app .a-thread-composer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) }
+.lomi-app .a-thread-composer-spacer { flex: 1 1 0; min-width: 0 }
+.lomi-app .a-thread-send { display: inline-grid; flex: none; margin-left: auto; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--color-primary); color: var(--color-primary-text); cursor: pointer; transition: opacity 140ms ease-out,
+    transform 140ms ease-out }
+.lomi-app .a-thread-send > svg { display: block }
+.lomi-app .a-thread-send:disabled { background: var(--color-surface-container-highest); color: var(--color-muted-text); cursor: default }
+.lomi-app .a-thread-stop { background: var(--color-surface-container-highest); color: var(--color-surface-text) }
+.lomi-app .a-thread-picker { position: relative; flex-shrink: 0; max-width: 60% }
+.lomi-app .a-thread-picker-trigger { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-8); border: 0; border-radius: 8px; background: transparent; color: var(--color-surface-text); font: inherit; font-size: var(--font-size-12); cursor: pointer }
+.lomi-app .a-thread-picker-trigger .a-cli-agent-icon { flex: 0 0 16px; width: 16px; height: 16px }
+.lomi-app .a-thread-picker-label { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-thread-pane { position: relative }
+.lomi-app .a-thread-msg-user { flex-direction: column; align-items: flex-end; gap: var(--space-6, 6px) }
+.lomi-app .a-thread-effort { position: relative; display: flex; align-items: center; flex-shrink: 0 }
+.lomi-app .a-thread-effort-icon { position: absolute; left: var(--space-8); color: var(--color-muted-text); pointer-events: none }
+.lomi-app .a-thread-effort .a-select-trigger { min-height: 0; gap: var(--space-6); padding: var(--space-4) var(--space-8) var(--space-4) 28px; border: 0; border-radius: 8px; background: transparent; font-size: var(--font-size-12) }
+.lomi-app .a-thread-code pre code { font: inherit }
+.lomi-app .a-thread-code .a-tok-keyword { color: var(--syntax-keyword-color); font-style: var(--syntax-keyword-font-style); font-weight: var(--syntax-keyword-font-weight) }
+.lomi-app .a-thread-code .a-tok-variableName { color: var(--syntax-variable-color); font-style: var(--syntax-variable-font-style); font-weight: var(--syntax-variable-font-weight) }
+.lomi-app .a-thread-code .a-tok-propertyName { color: var(--syntax-property-color); font-style: var(--syntax-property-font-style); font-weight: var(--syntax-property-font-weight) }
+.lomi-app .a-thread-code .a-tok-operator { color: var(--syntax-operator-color) }
+.lomi-app .a-thread-code .a-tok-punctuation { color: var(--syntax-punctuation-color) }
+.lomi-app .a-thread-msg:not([data-streaming]) { content-visibility: auto; contain-intrinsic-size: auto 200px }
+.lomi-app .a-thread-activity { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none }
+.lomi-app .a-thread-activity-row { display: flex; align-items: center; gap: var(--space-8); max-width: 100%; padding: 2px 0; border: 0; background: none; color: var(--color-muted-text); font: inherit; font-size: var(--font-size-12); text-align: left }
+.lomi-app .a-thread-activity-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lomi-app .a-thread-activity-status { display: inline-grid; flex: none; place-items: center; width: 12px; height: 12px }
+.lomi-app .a-thread-activity-item[data-status="completed"] .a-thread-activity-status { width: 0 }
+.lomi-app .a-thread-activity-status[data-running] { animation: a-thread-pulse 1.2s ease-in-out infinite }
+.lomi-app .a-thread-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-thread-activity-status[data-running] { animation: none } }
+.lomi-app .a-thread-composer .a-ProseMirror { min-height: calc(1lh + var(--space-4)); max-height: 220px; padding: var(--space-4) var(--space-4) 0; overflow-y: auto; outline: 0; box-sizing: border-box }
+.lomi-app .a-thread-composer .a-ProseMirror p { margin: 0 }
+.lomi-app .a-thread-composer .a-ProseMirror p.a-is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-muted-text); pointer-events: none }
+.lomi-app .a-thread-msg-meta { display: flex; align-items: center; gap: var(--space-4); min-height: 22px; color: var(--color-muted-text); font-size: var(--font-size-11); opacity: 0; transition: opacity 120ms ease-out }
+.lomi-app .a-thread-msg-copy { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-sm); color: inherit }
+@media (prefers-reduced-motion: reduce) { .lomi-app .a-thread-msg-meta { transition: none } }
+.lomi-app .a-thread-msg-copy:disabled { opacity: 0.4; cursor: default }
+.lomi-app .a-ProseMirror { position: relative }
+.lomi-app .a-ProseMirror { word-wrap: break-word; white-space: pre-wrap; white-space: break-spaces; -webkit-font-variant-ligatures: none; font-variant-ligatures: none; font-feature-settings: "liga" 0 }
+.lomi-app .a-xterm-owner .a-xterm-rows span { display: inline-block; height: 100%; vertical-align: top }
+.lomi-app .a-xterm-owner .a-xterm-rows { pointer-events: none; color: #f5f5f5ff; font-family: "Geist Mono", "JetBrains Mono", "Geist Mono", "JetBrains Mono", "SFMono-Regular", "JetBrains Mono", "Noto Sans Symbols", "Noto Sans Symbols 2", "Symbols Nerd Font Mono", ui-monospace, monospace; font-size: 14px; font-kerning: none; white-space: pre }
+.lomi-app .a-xterm-owner span:not(.a-xterm-bold) { font-weight: normal }
+.lomi-app .a-xterm-owner span.a-xterm-bold { font-weight: bold }
+.lomi-app .a-xterm-owner .a-xterm-rows.a-xterm-focus .a-xterm-cursor.a-xterm-cursor-blink.a-xterm-cursor-bar { animation: a-blink_bar_4 1s step-end infinite }
+.lomi-app .a-xterm-owner .a-xterm-rows.a-xterm-focus .a-xterm-cursor.a-xterm-cursor-blink.a-xterm-cursor-bar { animation: a-blink_bar_3 1s step-end infinite }
+.lomi-app .a-xterm-owner .a-xterm-rows.a-xterm-focus .a-xterm-cursor.a-xterm-cursor-blink.a-xterm-cursor-bar { animation: a-blink_bar_1 1s step-end infinite }
+.lomi-app .a-xterm-owner .a-xterm-rows .a-xterm-cursor.a-xterm-cursor-outline { outline: 1px solid #b9f500ff; outline-offset: -1px }
+.lomi-app .a-xterm-owner .a-xterm-rows .a-xterm-cursor.a-xterm-cursor-bar { box-shadow: 1px 0 0 #b9f500ff inset }
+.lomi-app .a-xterm-owner .a-xterm-selection { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none }
+.lomi-app .a-xterm-owner .a-xterm-fg-2 { color: #3dd68cff }
+.lomi-app .a-xterm-owner .a-xterm-fg-4 { color: #7ea6ffff }
+.lomi-app .a-xterm-owner .a-xterm-fg-6 { color: #5fd4e2ff }
+.lomi-app .a-xterm .a-xterm-scrollable-element > .a-scrollbar > .a-slider { background: #f5f5f533 }
+.lomi-app .a-xterm-owner .a-xterm-rows.a-xterm-focus .a-xterm-cursor.a-xterm-cursor-blink.a-xterm-cursor-bar { animation: a-blink_bar_2 1s step-end infinite }

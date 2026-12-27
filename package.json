@@ -12,6 +12,7 @@
     "check": "astro check",
     "test:remote-installers": "node --test scripts/remote-installers.test.mjs",
     "build": "astro check && astro build",
+    "app-window": "node scripts/app-window/record.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "cms:dev": "bun run --cwd cms dev",
     "cms:seed": "bun run --cwd cms seed",

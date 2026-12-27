@@ -1,0 +1,18 @@
+/* The app's fallback fonts for terminal symbols, cut down to the characters the recordings use (docs/hero-scene.md). */
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/fonts/terminal-symbols/JetBrainsMono.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("/fonts/terminal-symbols/JetBrainsMono-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Symbols"; font-weight: 100 900; font-display: swap; src: url("/fonts/terminal-symbols/NotoSansSymbols.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans Symbols 2"; font-display: swap; src: url("/fonts/terminal-symbols/NotoSansSymbols2.woff2") format("woff2"); }
+
+/* The app starts from the browser's own defaults, so nothing of the site reaches into it. */
+.lomi-app { all: initial; display: block; box-sizing: border-box; container: lomi-app / size; color-scheme: dark; }
+.lomi-app :where(:not(svg, svg *)), .lomi-app ::before, .lomi-app ::after { all: revert; }
+/* A modal dialog as the browser places it; the site shows it without a top layer or a backdrop. */
+.lomi-app dialog[open] { position: absolute; inset: 0; z-index: 1000; margin: auto; }
+.lomi-app svg { display: inline; vertical-align: baseline; }
+.lomi-app .lomi-block { position: relative; display: inline-block; height: 100%; font-style: normal; vertical-align: top; -webkit-text-fill-color: transparent; }
+.lomi-app .lomi-block svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: currentcolor; stroke: currentcolor; stroke-width: .5px; }
+.lomi-app .lomi-block path { vector-effect: non-scaling-stroke; }
+/* A scaled window would show hairlines between terminal rows, so a coloured row reaches under the next one. */
+.lomi-app .a-xterm-rows > div:is(:has(+ div > :is([style*="background"], [class*="a-xterm-bg"])), :has(+ div .lomi-block)) { box-sizing: content-box; margin-bottom: -2px; padding-bottom: 2px; }
+.lomi-app .a-xterm-rows > div:is(:has(+ div > :is([style*="background"], [class*="a-xterm-bg"])), :has(+ div .lomi-block)) > span { box-sizing: content-box; padding-bottom: 2px; }
