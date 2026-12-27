@@ -1,38 +1,25 @@
 # Devlog publishing
 
-`/devlog/` is a light video archive using the homepage's background, typeface,
-spacing and thumbnail corners. A short introduction stays beside the archive
-on desktop and moves above it on mobile. The latest episode has a wide
-thumbnail with its caption below; earlier episodes use a two-column grid.
-Cards open the corresponding video on YouTube. This page has no embedded
-player, modal or YouTube API dependency.
+`/devlog/` is a video archive on the dark pane layout. The opening pairs the
+introduction with the latest release from `content/releases.json`. Below it, the
+latest episode is featured and earlier ones fill a grid, followed by release
+notes and the newsletter. Cards open the corresponding video on YouTube. This
+page has no embedded player, modal or YouTube API dependency.
 
-The initial archive is empty. It displays the shared neutral media placeholder
-with a decorative Lomi wordmark and a short message. The introduction links back to
-Lomi. No example videos are seeded or presented as real episodes.
+The initial archive is empty and shows a short message with a newsletter link.
+No example videos are seeded or presented as real episodes.
 
 ## Homepage updates
 
-The homepage includes a horizontal “Lomi news & updates” section before the
-newsletter. It uses the same published Devlogs feed as this archive, ordered
-newest first and limited to six cards. Dates are formatted in the website's
-language with a UTC timezone. Cards use uploaded thumbnails or the shared
-local media fallback and open the canonical YouTube destination. “All devlogs”
-links to the full archive. No YouTube player or thumbnail requests are added.
-
-When the feed is empty, four passive “Coming soon” cards show sample topics
-and local artwork. They are not dated, clickable articles or seeded CMS
-records. Publishing the first episode replaces this whole empty-state set
-with real cards at the next build. There is no separate homepage content list
-to maintain. The existing Devlog publication and rebuild flow applies.
+`HomeUpdates.astro` sits before the FAQ and newsletter. When episodes exist it
+shows the six newest in a horizontal rail with dates in the website's language
+(UTC), uploaded thumbnails or the local placeholder, and an “All devlogs” link.
+With none, it lists the three latest entries of `content/releases.json`. No
+YouTube player or thumbnail requests are added.
 
 The rail supports touch, trackpad and keyboard scrolling without JavaScript.
-JavaScript adds previous/next buttons only when the cards overflow, with
-disabled states at each end. Reduced motion uses immediate scrolling. There
-is no automatic movement. Section headings and empty-state topics live in
-`HomeUpdates.astro`; the watch label reuses the Devlog page's CMS setting.
-The section stays available when Newsletter is disabled, after the remaining
-homepage sections.
+JavaScript adds previous/next buttons only when the cards overflow. There is no
+automatic movement. The watch label reuses the Devlog page's CMS setting.
 
 ## Add an episode
 

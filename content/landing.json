@@ -1,6 +1,6 @@
 {
   "seo": {
-    "title": "Lomi | Build side by side with your AI coding agents",
+    "title": "Lomi | Run your coding agents side by side",
     "description": "Run Claude Code, Codex and other CLI agents with terminals, an editor, browser previews and Git in Lomi, a free, open-source desktop workspace."
   },
   "navigation": {
@@ -22,9 +22,9 @@
   },
   "hero": {
     "eyebrow": "Open-source workspace for AI coding agents",
-    "title": "Build side by side.",
+    "title": "Run your coding agents side by side.",
     "accent": "With your agents.",
-    "description": "Terminals, editor, Git and your AI agents in one native window.",
+    "description": "Lomi is a free, open-source desktop workspace for macOS, Windows and Linux. Claude Code, Codex and other CLIs run next to your editor, browser preview and Git.",
     "primaryLabel": "Download Lomi",
     "secondaryLabel": "Star on GitHub",
     "secondaryHref": "https://github.com/lomi-dev/lomi",
@@ -55,7 +55,6 @@
     "eyebrow": "Workspace tools",
     "title": "From the shell",
     "accent": "to the commit.",
-    "description": "Terminals, files and previews in tabs and splits.",
     "items": [
       {
         "icon": "terminal",
@@ -102,7 +101,7 @@
     "items": [
       {
         "title": "Local storage",
-        "description": "Your projects stay on your computer. AI providers only get what you send them."
+        "description": "Your projects stay on your computer. AI providers get what your sessions send them."
       },
       {
         "title": "Apache 2.0",

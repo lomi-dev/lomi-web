@@ -1,5 +1,4 @@
 ---
-import GlassBackdrop from './GlassBackdrop.astro';
 import type { Editable, MediaAsset } from '../../content/editor-schema';
 import { pageDefaults } from '../../content/page-defaults';
 import Icon from './Icon';
@@ -12,12 +11,12 @@ interface Props { content: Editable<typeof pageDefaults.download>; placeholderLo
 const { content } = Astro.props;
 const platforms = downloadPlatforms.map((platform) => ({ ...platform, ...content.platforms[platform.id] }));
 const latest = releases[0];
-const latestDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(latest.date));
+const latestDate = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(latest.date));
 // Plain file names for the full list of installers.
 const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg', exe: '.exe', msi: '.msi', appimage: '.AppImage', deb: '.deb', rpm: '.rpm' };
 ---
 
-<div class="download-page" data-download-page data-mode="manual" data-version={latest.version} data-download-copy={JSON.stringify(content)} data-scroll-surface data-release-state="loading">
+<div class="download-page" data-download-page data-mode="manual" data-version={latest.version} data-download-copy={JSON.stringify(content)} data-release-state="loading">
   <script is:inline>
     // Before paint: a visitor who came from another page of this site gets the download started
     // for them; arrivals from search, other sites, typed URLs and phones see the button instead.
@@ -32,9 +31,9 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
     })(document.currentScript.parentElement);
   </script>
   <section class="dl-hero" data-enter aria-labelledby="download-title">
-    <GlassBackdrop center />
-    <div class="dl-hero-inner shell">
-      <img class="app-icon" src="/icons/lomi-app-icon.svg" width="96" height="96" alt="" />
+    <div class="mosaic dl-grid">
+    <div class="pane dl-copy">
+      <img class="app-icon" src="/icons/lomi-app-icon.webp" width="96" height="96" alt="" />
       <h1 id="download-title"><span class="manual-only">{content.title}</span><span class="auto-only">Your download is starting.</span></h1>
       <p class="dl-description manual-only">{content.description.map((line, index) => <>{index > 0 && ' '}{line.text}</>)}</p>
 
@@ -53,13 +52,21 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
         <div class="release-feedback"><p data-release-status role="status" aria-live="polite"></p></div>
       </div>
     </div>
+    {platforms.map((platform) => <a class="pane os" href={`#files-${platform.id}`}>
+      <img src={`/icons/download-${platform.id}.svg`} width="44" height="44" alt="" />
+      <span><b>{platform.label}</b><small>{platform.packages.map((option) => content.packages[option.id].label).join(', ')}</small></span>
+      <Icon name="arrow" width={22} height={22} />
+    </a>)}
+    </div>
   </section>
 
   <section class="install" id="how-to-install" aria-labelledby="install-title" data-install-os="macos">
     <div class="shell">
+      <div class="install-head">
       <h2 id="install-title">How to install Lomi</h2>
       <div class="os-switch" role="tablist" aria-label="Operating system">
         {platforms.map((platform) => <button type="button" role="tab" data-install-tab={platform.id} aria-selected={platform.id === 'macos' ? 'true' : 'false'}><img src={`/icons/download-${platform.id}.svg`} width="16" height="16" alt="" />{platform.label}</button>)}
+      </div>
       </div>
 
       <ol class="steps" data-install-steps="macos">
@@ -73,14 +80,14 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
           {/* The real installer window: Lomi's DMG background, icons at the positions set in tauri.macos.conf.json. */}
           <div class="art art-dmg" aria-hidden="true">
             <Image src={dmgBackground} alt="" width={720} densities={[1, 2]} />
-            <span class="dmg-item dmg-app"><img src="/icons/lomi-app-icon.svg" width="64" height="64" alt="" />Lomi</span>
+            <span class="dmg-item dmg-app"><img src="/icons/lomi-app-icon.webp" width="64" height="64" alt="" />Lomi</span>
             <span class="dmg-item dmg-folder"><svg viewBox="0 0 64 52" width="64" height="52"><path d="M4 8a4 4 0 0 1 4-4h16l6 6h26a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" fill="#63b3f3" /><path d="M4 16h56v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" fill="#8cccfb" /></svg>Applications</span>
           </div>
           <p>Drag <strong>Lomi</strong> into your <strong>Applications</strong> folder</p>
         </li>
         <li>
           <span class="num">3</span>
-          <div class="art art-list" aria-hidden="true"><p class="list-title">Applications</p><span class="row"><i></i><s></s></span><span class="row row-on"><img src="/icons/lomi-app-icon.svg" width="28" height="28" alt="" />Lomi<svg class="cursor" viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6 1.5L10 19Z" fill="#fff" stroke="#0e0e11" stroke-width="1.2" stroke-linejoin="round" /></svg></span><span class="row"><i></i><s></s></span></div>
+          <div class="art art-list" aria-hidden="true"><p class="list-title">Applications</p><span class="row"><i></i><s></s></span><span class="row row-on"><img src="/icons/lomi-app-icon.webp" width="28" height="28" alt="" />Lomi<svg class="cursor" viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6 1.5L10 19Z" fill="#fff" stroke="#0a0a0a" stroke-width="1.2" stroke-linejoin="round" /></svg></span><span class="row"><i></i><s></s></span></div>
           <p>Open <strong>Lomi</strong> from your <strong>Applications</strong> folder</p>
         </li>
       </ol>
@@ -88,7 +95,7 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
       <ol class="steps" data-install-steps="windows" hidden>
         <li>
           <span class="num">1</span>
-          <div class="art art-file" aria-hidden="true"><span class="file-chip"><img src="/icons/lomi-app-icon.svg" width="40" height="40" alt="" /><span><b>Lomi_x64-setup.exe</b><small>Downloads</small></span></span></div>
+          <div class="art art-file" aria-hidden="true"><span class="file-chip"><img src="/icons/lomi-app-icon.webp" width="40" height="40" alt="" /><span><b>Lomi_x64-setup.exe</b><small>Downloads</small></span></span></div>
           <p>Run the <strong>setup .exe</strong> from your <strong>Downloads</strong> folder</p>
         </li>
         <li>
@@ -98,7 +105,7 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
         </li>
         <li>
           <span class="num">3</span>
-          <div class="art art-search" aria-hidden="true"><span class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg>lomi</span><span class="row row-on"><img src="/icons/lomi-app-icon.svg" width="28" height="28" alt="" />Lomi<small>App</small></span></div>
+          <div class="art art-search" aria-hidden="true"><span class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg>lomi</span><span class="row row-on"><img src="/icons/lomi-app-icon.webp" width="28" height="28" alt="" />Lomi<small>App</small></span></div>
           <p>Open <strong>Lomi</strong> from the <strong>Start</strong> menu</p>
         </li>
       </ol>
@@ -128,7 +135,7 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
       </div>
       {/* One group per system: name and a note on the left, every installer on the right. */}
       <div class="dl-table">
-        {platforms.map((platform) => <div class="group">
+        {platforms.map((platform) => <div class="group" id={`files-${platform.id}`}>
           <div class="group-label">
             <h3><img src={`/icons/download-${platform.id}.svg`} width="20" height="20" alt="" />{platform.label}</h3>
             <p>{platform.id === 'macos' ? 'Signed with Developer ID and notarized by Apple.' : platform.id === 'windows' ? 'For Windows x64. The installers are not Authenticode-signed yet.' : 'For x86_64 distributions.'}</p>
@@ -180,32 +187,39 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
 </script>
 
 <style>
-  .download-page { --scroll-surface-color: var(--color-chalk); background: var(--color-chalk); color: var(--color-ink); }
+  .download-page { background: var(--color-chalk); color: var(--color-ink); }
 
   /* First screen: the name, one button, and the real app rising from the bottom edge. */
-  .dl-hero { position: relative; isolation: isolate; overflow: clip; display: flex; min-height: 100svh; }
+  .dl-hero { padding: calc(var(--site-header-height) + 8px) 0 16px; }
+  .dl-grid { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 8fr) minmax(0, 5fr); gap: var(--seam); min-height: clamp(600px, calc(100svh - var(--site-header-height) - 24px), 920px); }
+  .dl-copy { grid-row: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: clamp(28px, 3.6vw, 52px); }
+  .os { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 20px; padding: clamp(20px, 2.2vw, 32px); transition: background-color var(--dur) ease-out; }
+  .os > img { grid-column: 1 / -1; align-self: start; width: clamp(32px, 5svh, 44px); height: auto; filter: brightness(0) invert(1); }
+  .os > span { grid-column: 1 / 3; display: grid; gap: 4px; }
+  .os b { font-size: clamp(22px, 2vw, 30px); font-weight: 560; letter-spacing: -.03em; line-height: 1.1; }
+  .os small { color: var(--color-text-secondary); font-size: 14px; line-height: 1.45; }
+  .os > :global(svg) { color: var(--color-text-secondary); transition: transform var(--dur) var(--ease-out), color var(--dur) ease-out; transform: rotate(90deg); }
   [data-mode='auto'] .manual-only, [data-mode='manual'] .auto-only { display: none; }
-  .app-icon { width: clamp(80px, 10svh, 104px); height: auto; margin-bottom: clamp(20px, 3svh, 32px); border-radius: 23%; filter: drop-shadow(0 24px 48px rgb(0 0 0 / .6)) drop-shadow(0 0 60px rgb(114 59 250 / .45)); }
-  .auto-file { margin-top: 18px; color: #c8c8d0; font-size: clamp(17px, 1.35vw, 19px); }
+  .app-icon { width: clamp(72px, 11svh, 112px); height: auto; margin-bottom: auto; border-radius: 23%; filter: drop-shadow(0 24px 48px rgb(0 0 0 / .6)); }
+  .auto-file { margin-top: 18px; color: var(--color-text-body); font-size: clamp(17px, 1.35vw, 19px); }
   .auto-file > span[aria-hidden] { margin-inline: 6px; color: var(--color-night-600); }
   .download-line { color: var(--color-text-secondary); font-size: 15px; }
   [data-mode='auto'] .download-line { margin-top: 10px; }
   /* in auto mode the action is a quiet "download again" link, not a button */
-  [data-mode='auto'] .package-download { display: inline; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #dcdce2; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
+  [data-mode='auto'] .package-download { display: inline; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--color-text-strong); font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
   [data-mode='auto'] .package-download :global(svg) { display: none; }
   [data-mode='auto'] .package-download:hover { transform: none; background: none; box-shadow: none; text-decoration-color: currentColor; }
-  .dl-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: calc(var(--site-header-height) + 40px) 72px; text-align: center; }
-  .dl-hero h1 { font-size: clamp(52px, min(8vw, 13svh), 128px); line-height: .9; }
-  .dl-description { margin-top: 18px; color: #c8c8d0; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.5; }
+  .dl-hero h1 { margin-top: 40px; font-size: clamp(48px, min(7.4vw, 14svh), 116px); line-height: .94; text-wrap: balance; }
+  .dl-description { margin-top: 18px; color: var(--color-text-body); font-size: clamp(17px, 1.35vw, 19px); line-height: 1.5; }
   .primary { margin-top: clamp(28px, 4.5svh, 44px); }
   .platform-panel[hidden] { display: none; }
-  .package-download { min-height: 60px; padding-inline: 32px; border-radius: 16px; font-size: 17px; gap: 12px; }
+  .package-download { min-height: 60px; padding-inline: 32px; border-radius: 11px; font-size: 17px; gap: 12px; }
   .primary-meta { margin-top: 16px; color: var(--color-text-secondary); font-size: 14px; }
   .primary-meta span[aria-hidden] { margin-inline: 6px; color: var(--color-night-600); }
-  .primary-meta a { color: #dcdce2; text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
+  .primary-meta a { color: var(--color-text-strong); text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
   .package-status { margin-top: 8px; color: var(--color-text-secondary); font-size: 13px; }
   .package-status:empty { display: none; }
-  .release-feedback { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--color-text-secondary); font-size: 13px; }
+  .release-feedback { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--color-text-secondary); font-size: 13px; }
   .download-noscript { margin-top: 12px; color: var(--color-text-secondary); font-size: 13px; }
   .visually-hidden, .platform-panel[data-package-available='true'] [data-package-status], [data-release-state='ready'] [data-release-status] { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
@@ -213,15 +227,14 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
   /* All downloads: one rounded table, a group per system. */
   .all { padding-block: 24px 112px; scroll-margin-top: 80px; }
   .all-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; }
-  .all-head h2 { font-size: clamp(32px, 4vw, 56px); }
   .all-head p { color: var(--color-text-secondary); font-size: 14px; }
   .all-head p span { margin-inline: 4px; color: var(--color-night-600); }
-  .all-head a, .download-help a { color: #dcdce2; text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
-  .dl-table { margin-top: 32px; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: var(--color-paper); }
-  .group { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr); }
+  .all-head a, .download-help a { color: var(--color-text-strong); text-decoration: underline; text-decoration-color: var(--color-night-600); text-underline-offset: 4px; }
+  .dl-table { margin-top: 32px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #050505; }
+  .group { scroll-margin-top: 96px; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2.4fr); }
   .group + .group { border-top: 1px solid var(--line); }
   .group-label { padding: 28px; }
-  .group-label h3 { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 650; font-stretch: 112%; }
+  .group-label h3 { display: flex; align-items: center; gap: 12px; font-size: 20px; }
   .group-label h3 img { width: 20px; height: 20px; filter: brightness(0) invert(1); }
   .group-label p { max-width: 26ch; margin-top: 10px; color: var(--color-text-secondary); font-size: 13px; line-height: 1.55; }
   .files { margin: 0; padding: 12px; list-style: none; border-left: 1px solid var(--line); }
@@ -231,14 +244,14 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
   .file-name small { color: var(--color-text-secondary); font-size: 13px; }
   .file-meta { display: flex; align-items: baseline; gap: 12px; color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 12px; }
   .size:empty { display: none; }
-  .file-get { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 12px; color: #dcdce2; transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out; }
+  .file-get { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--color-text-strong); transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out; }
   .file-get :global(svg) { transition: transform var(--dur) var(--ease-out); }
   .aur { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 8px 20px; margin-top: 4px; padding: 14px 12px 6px 16px; border-top: 1px solid var(--line); }
   .aur .copy-status { grid-column: 1 / -1; }
   .aur-command { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--color-night-950); }
   .aur-command code { flex: 1; min-width: 0; color: var(--color-ink); font: 13px/1.5 var(--font-mono); }
   .aur-command code > span:first-child { color: var(--color-signal); }
-  .aur-command button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: rgb(247 247 249 / 7%); color: var(--color-ink); font: 600 13px/1 var(--font-sans); cursor: pointer; transition: background-color var(--dur-fast) ease-out, transform var(--dur) var(--ease-out); }
+  .aur-command button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: rgb(255 255 255 / 7%); color: var(--color-ink); font: 600 13px/1 var(--font-sans); cursor: pointer; transition: background-color var(--dur-fast) ease-out, transform var(--dur) var(--ease-out); }
   .aur-command button[hidden] { display: none; }
   .aur-command button:active { transform: scale(.96); transition-duration: 60ms; }
   .copy-status { min-height: 0; color: var(--color-text-secondary); font-size: 12px; }
@@ -247,35 +260,45 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
 
   @media (hover: hover) {
     .primary-meta a:hover, .all-head a:hover, .download-help a:hover { text-decoration-color: currentColor; }
-    .file:hover { background: rgb(247 247 249 / 4%); }
+    .os:hover { background: rgb(16 16 16 / .92); }
+    .os:hover > :global(svg) { color: var(--color-signal); transform: rotate(90deg) translateX(4px); }
+    .file:hover { background: rgb(255 255 255 / 4%); }
     .file:hover .file-get { border-color: transparent; background: var(--color-lime); color: var(--on-accent); }
     .file:hover .file-get :global(svg) { transform: translateY(2px); }
-    .aur-command button:hover { background: rgb(247 247 249 / 12%); }
+    .aur-command button:hover { background: rgb(255 255 255 / 12%); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .dl-hero-inner > * { animation: hero-rise 800ms var(--ease-out) both; }
-    .dl-hero-inner > :nth-child(2) { animation-delay: 70ms; }
-    .dl-hero-inner > :nth-child(3) { animation-delay: 150ms; }
+    .dl-grid .pane { animation: hero-rise 900ms var(--ease-out) backwards; }
+    .os { animation-delay: 140ms !important; }
+    .os + .os { animation-delay: 220ms !important; }
+    .os + .os + .os { animation-delay: 300ms !important; }
     .app-icon { animation: icon-in 1000ms var(--ease-out) both; }
   }
-  @keyframes hero-rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(22px) scale(.985); } }
   @keyframes icon-in { from { opacity: 0; transform: translateY(20px) scale(.88); filter: blur(8px); } }
-  @media (max-width: 899px) { .group { grid-template-columns: minmax(0, 1fr); } .group-label { padding: 24px 24px 4px; } .files { border-left: 0; } .aur { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) {
+    .dl-grid { grid-template: none; grid-template-columns: minmax(0, 1fr); height: auto; max-height: none; min-height: 0; }
+    .dl-copy { grid-row: auto; }
+    .os { align-items: center; gap: 16px; padding-inline: 28px; }
+    .os > img { grid-column: 1; align-self: center; width: 28px; }
+    .os > span { grid-column: 2; }
+    .os b { font-size: 19px; }
+  }
+  @media (max-width: 899px) { .group { grid-template-columns: minmax(0, 1fr); } .group-label { padding: 24px 28px 4px; } .files { border-left: 0; } .aur { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) { .file-name small { display: none; } .file { gap: 12px; } }
   @media (max-width: 767px) {
-    .dl-hero-inner { padding-block: calc(var(--site-header-height) + 40px) 56px; }
-    .dl-hero h1 { font-size: clamp(44px, 13vw, 60px); }
+    .dl-hero h1 { font-size: clamp(44px, 13vw, 76px); }
     .primary, .package-download { width: 100%; }
   }
 
 
   /* How to install: three numbered steps per system, the detected one first. */
-  .install { padding-block: clamp(80px, 10vw, 128px) 48px; text-align: center; }
-  .install h2 { font-size: clamp(32px, 4vw, 56px); }
-  .os-switch { display: inline-flex; gap: 4px; margin-top: 28px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--color-paper); }
+  .install { padding-block: clamp(72px, 7.6vw, 116px) 48px; }
+  .install-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .os-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--color-paper); }
   .os-switch button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: var(--color-text-secondary); font: 500 14px/1 var(--font-sans); cursor: pointer; transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, transform var(--dur) var(--ease-out); }
   .os-switch button img { width: 16px; height: 16px; opacity: .6; filter: brightness(0) invert(1); transition: opacity var(--dur-fast) ease-out; }
-  .os-switch button[aria-selected='true'] { background: rgb(247 247 249 / 9%); color: var(--color-ink); }
+  .os-switch button[aria-selected='true'] { background: rgb(255 255 255 / 9%); color: var(--color-ink); }
   .os-switch button[aria-selected='true'] img { opacity: 1; }
   .os-switch button:active { transform: scale(.97); }
   @media (hover: hover) { .os-switch button[aria-selected='false']:hover { color: var(--color-ink); } }
@@ -284,45 +307,46 @@ const fileType: Record<string, string> = { 'apple-silicon': '.dmg', intel: '.dmg
   .steps:not([hidden]) > li { animation: step-in 500ms var(--ease-out) both; }
   .steps > li:nth-child(2) { animation-delay: 60ms; }
   .steps > li:nth-child(3) { animation-delay: 120ms; }
-  .steps > li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-night-800); color: #dcdce2; font-size: 15px; font-weight: 600; }
+  .steps > li { display: flex; flex-direction: column; min-width: 0; }
+  .num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-night-800); color: var(--color-text-strong); font-size: 15px; font-weight: 600; }
   .steps > li > p { max-width: 30ch; margin-top: 22px; color: var(--color-text-secondary); font-size: 16px; line-height: 1.5; text-wrap: balance; }
   .steps strong { color: var(--color-ink); font-weight: 600; }
-  .art { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 2; margin-top: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, var(--color-night-850), var(--color-paper)); }
+  .art { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 2; margin-top: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #050505; }
 
-  .dock { position: absolute; bottom: -1px; display: flex; align-items: flex-end; gap: 18px; padding: 18px 26px 22px; border: 1px solid rgb(247 247 249 / 10%); border-bottom: 0; border-radius: 22px 22px 0 0; background: rgb(247 247 249 / 6%); }
+  .dock { position: absolute; bottom: -1px; display: flex; align-items: flex-end; gap: 18px; padding: 18px 26px 22px; border: 1px solid rgb(255 255 255 / 10%); border-bottom: 0; border-radius: 22px 22px 0 0; background: rgb(255 255 255 / 6%); }
   .dock i { width: 56px; height: 56px; border-radius: 15px; background: var(--color-night-700); }
-  .dock-file { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 15px; background: #f7f7f9; color: var(--color-night-600); box-shadow: 0 10px 24px -8px rgb(0 0 0 / 70%); }
-  .dock-file b { position: absolute; bottom: calc(100% + 10px); left: 50%; padding: 3px 9px; border-radius: 7px; background: rgb(14 14 17 / 85%); color: var(--color-ink); font-size: 12px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+  .dock-file { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 15px; background: #f5f5f5; color: var(--color-night-600); box-shadow: 0 10px 24px -8px rgb(0 0 0 / 70%); }
+  .dock-file b { position: absolute; bottom: calc(100% + 10px); left: 50%; padding: 3px 9px; border-radius: 7px; background: rgb(10 10 10 / 85%); color: var(--color-ink); font-size: 12px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
 
-  .art-dmg { display: block; background: #f6f6f2; }
-  .art-dmg :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .art-dmg { display: block; background: #f6f6f8; }
+  /* the installer's own background, turned dark to sit on the page */
+  .art-dmg > :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .dmg-item { position: absolute; top: 65%; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 22%; color: #0e0e11; font-size: 11px; transform: translate(-50%, -50%); }
   .dmg-item img, .dmg-item svg { width: 58%; height: auto; }
   .dmg-app { left: 26.7%; }
   .dmg-folder { left: 73.3%; }
 
-  .art-list, .art-search { align-content: center; gap: 6px; padding: 0 12%; background: #f4f4f6; }
-  .list-title { margin-bottom: 4px; color: #0e0e11; font-size: 15px; font-weight: 700; }
-  .row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 10px; color: #0e0e11; font-size: 15px; font-weight: 500; text-align: left; }
-  .row i { width: 26px; height: 26px; border-radius: 7px; background: #dcdce2; }
-  .row s { width: 40%; height: 10px; border-radius: 4px; background: #dcdce2; }
+  .art-list, .art-search { align-content: center; gap: 6px; padding: 0 12%; }
+  .list-title { margin-bottom: 4px; color: var(--color-ink); font-size: 15px; font-weight: 600; }
+  .row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border-radius: 9px; color: var(--color-ink); font-size: 15px; font-weight: 500; text-align: left; }
+  .row i { width: 26px; height: 26px; border-radius: 7px; background: #242424; }
+  .row s { width: 40%; height: 10px; border-radius: 4px; background: #242424; }
   .row img { width: 28px; height: 28px; }
-  .row-on { background: #e4e4ea; }
-  .row small { margin-left: auto; color: #6e6e7a; font-size: 12px; }
+  .row-on { background: #1c1c1c; }
+  .row small { margin-left: auto; color: var(--color-text-secondary); font-size: 12px; }
   .cursor { position: absolute; right: 16%; bottom: -4px; }
-  .search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 2px solid #723bfa; border-radius: 10px; background: #fff; color: #0e0e11; font-size: 15px; text-align: left; }
+  .search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid #4a4a4a; border-radius: 9px; background: #0f0f0f; color: var(--color-ink); font-size: 15px; text-align: left; }
 
-  .file-chip { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid rgb(247 247 249 / 12%); border-radius: 14px; background: rgb(247 247 249 / 5%); text-align: left; }
+  .file-chip { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 14px; background: rgb(255 255 255 / 5%); text-align: left; }
   .file-chip img { width: 40px; height: 40px; }
   .file-chip b { display: block; color: var(--color-ink); font: 500 13px/1.4 var(--font-mono); }
   .file-chip small { color: var(--color-text-secondary); font-size: 12px; }
   .art-choice { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--color-text-secondary); }
-  .choice { padding: 10px 16px; border: 1px solid rgb(247 247 249 / 16%); border-radius: 8px; color: #dcdce2; font-size: 14px; }
+  .choice { padding: 10px 16px; border: 1px solid rgb(255 255 255 / 16%); border-radius: 8px; color: var(--color-text-strong); font-size: 14px; }
   .choice-on { border-color: transparent; background: var(--color-ink); color: var(--color-night-950); font-weight: 600; }
-  .art-term { align-content: center; justify-items: start; gap: 10px; padding: 0 8%; background: #121216; text-align: left; }
+  .art-term { align-content: center; justify-items: start; gap: 10px; padding: 0 8%; background: #0a0a0a; text-align: left; }
   .art-term { padding: 0 6%; }
-  .art-term code { max-width: 100%; overflow-x: auto; color: #dcdce2; font: 12.5px/1.6 var(--font-mono); white-space: nowrap; scrollbar-width: none; }
+  .art-term code { max-width: 100%; overflow-x: auto; color: var(--color-text-strong); font: 12.5px/1.6 var(--font-mono); white-space: nowrap; scrollbar-width: none; }
   .steps-alt .art { margin-top: 0; }
   .art-term code span { color: var(--color-signal); }
   .art-term code.alt { color: var(--color-text-secondary); }

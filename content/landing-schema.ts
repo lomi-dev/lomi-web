@@ -24,7 +24,7 @@ const coreLandingSchema = z.object({
   }),
   workflow: z.object({ eyebrow: text, title: text, description: text, items: z.array(item).min(1).max(6) }).catch(seed.workflow),
   features: z.object({
-    eyebrow: retiredText, title: text, accent: text, description: text,
+    eyebrow: retiredText, title: text, accent: text, description: retiredText,
     items: z.array(item.extend({
       icon: z.enum(['terminal', 'panels', 'code', 'expand', 'git', 'spark']).catch('terminal'), detail: text,
     })).min(1).max(12),

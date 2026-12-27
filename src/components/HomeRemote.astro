@@ -1,0 +1,30 @@
+---
+import SharedSession from './SharedSession.astro';
+import Icon from './Icon';
+---
+
+<section id="remote" class="section" aria-labelledby="remote-title">
+  <div class="mosaic remote">
+    <div class="pane copy">
+      <h2 id="remote-title">Open your terminals from another screen.</h2>
+      <div>
+        <p class="section-description">Lomi Remote keeps the workspace on your computer or server. Sign in on another computer to see the same terminals and keep typing. Live terminal traffic is <span>end-to-end</span> encrypted.</p>
+        <a class="button button-secondary" href="/remote/">Set up Remote<Icon name="arrow" width={18} height={18} /></a>
+        <p class="note">Host for macOS and Linux. Windows and the Lomi Mobile app are in development.</p>
+      </div>
+    </div>
+    <div class="pane"><SharedSession /></div>
+  </div>
+</section>
+
+<style>
+  /* The seam sits on the line where the other sections start their second column. */
+  .remote { display: grid; grid-template-columns: calc((100% - var(--column-gap)) * 5 / 12 + var(--column-gap)) minmax(0, 1fr); gap: var(--seam); }
+  .remote > .pane { min-height: 620px; }
+  .copy { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(26px, 3.4vw, 48px); }
+  .section-description span { white-space: nowrap; }
+  .button { margin-top: 28px; }
+  .note { margin-top: 20px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.5; text-wrap: balance; }
+  @media (max-width: 959px) { .remote { grid-template-columns: minmax(0, 1fr); } .remote > .copy { min-height: 0; } .remote > .pane { min-height: 0; } .remote > .pane:last-child { height: 580px; } }
+  @media (max-width: 767px) { .remote { width: calc(100% - 40px); } }
+</style>

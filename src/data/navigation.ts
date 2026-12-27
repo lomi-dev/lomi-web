@@ -1,7 +1,7 @@
 import type { Landing } from '../../content/landing-schema';
 import { site } from './site';
 
-const removedAnchors = new Set(['#workflow', '#principles', '#faq', '#roadmap']);
+const removedAnchors = new Set(['#workflow', '#principles', '#roadmap']);
 
 export const agentWorkflowLinks = [
   { label: 'Claude Code in Lomi', href: '/claude-code/' },

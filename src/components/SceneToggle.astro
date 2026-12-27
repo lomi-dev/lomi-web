@@ -1,0 +1,13 @@
+---
+import Icon from './Icon';
+---
+<button class="scene-toggle" type="button" data-scene-toggle data-state="pause" aria-label="Pause the demo"><Icon name="pause" /><Icon name="play" /><Icon name="replay" /></button>
+
+<style>
+  .scene-toggle { position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin: 0 -6px 0 auto; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+  .scene-toggle::before { position: absolute; inset: -8px; content: ''; }
+  .scene-toggle > :global(svg) { grid-area: 1 / 1; width: 14px; height: 14px; opacity: 0; transform: scale(.6); transition: opacity var(--dur-fast) ease-out, transform var(--dur) var(--ease-out); }
+  .scene-toggle[data-state='pause'] > :global([data-icon='pause']), .scene-toggle[data-state='play'] > :global([data-icon='play']), .scene-toggle[data-state='replay'] > :global([data-icon='replay']) { opacity: 1; transform: none; }
+  @media (hover: hover) { .scene-toggle:hover { background: rgb(255 255 255 / .08); color: var(--color-ink); } }
+  :global([data-scene]:not([data-scene-ready])) .scene-toggle { display: none; }
+</style>

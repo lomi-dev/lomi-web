@@ -1,55 +1,100 @@
-# Cloud hero with laptop
+# Hero and the app window
 
-The homepage keeps the chosen light cloud composition, with its original
-headline, description, and actions. The agent dock is removed. The flat
-workspace screenshot is replaced by the earlier black laptop on a concrete
-plinth. There is one hero at `/`; old `?id=` links show the same composition.
+The first screen of `/`, in `src/components/Hero.astro`: the headline, description and
+actions (`src/components/hero/Actions.astro`), and one flat Lomi window
+below them at the full content width.
 
-- Composition: `src/components/Hero.astro`.
-- Device: `src/components/WorkspaceDeck.astro` and the restored transparent
-  `src/assets/hero/laptop-concrete.png` artwork.
-- Screen: the local dark `src/assets/product/workbench.png` capture or an
-  uploaded CMS hero poster.
-- Screen projection: `src/lib/laptop-screen.ts` builds overlapping affine SVG
-  triangles so the screenshot follows the display perspective in Chromium and
-  WebKit without browser-side code.
-- Background: `src/assets/clouds.png`, muted and covered by a pale overlay.
-- Actions: `src/components/hero/Actions.astro`, using the CMS destinations.
+## The window is the app
 
-The hero has a viewport-height minimum (`100dvh`, with `100vh` fallback),
-including the fixed header. With the default copy it fills one complete
-screen: Features begins immediately below the viewport. Width and height
-both determine the type scale, spacing and available device area.
+Every Lomi window on the site is recorded from the desktop app, never drawn by
+hand: the hero, the [feature gallery](feature-gallery.md), the shared session, the
+Remote page and the Product menu pictures.
 
-A wide layout is used from 900px when the viewport is at least 4:3. Short
-landscape windows from 560px wide and up to 600px high also use that layout.
-The copy stays left, and the laptop is grounded at the bottom-right. Device
-width is limited by available height below the header and the screen's
-horizontal clearance from the copy, with a 1920px maximum. The transparent
-artwork can extend into empty space while its visible screen stays clear.
+```sh
+bun run app-window            # every scene and the styles
+bun run app-window hero git   # only these scenes, keeping app.css
+```
 
-Portrait and square windows use two grid rows. The text keeps its natural
-minimum height; the device receives the remaining space and stays grounded
-at the hero's lower edge. Size containment prevents the source image's
-intrinsic dimensions from forcing a taller section. The photo uses bottom
-alignment with `object-fit: contain`; the projected SVG uses the corresponding
-`xMidYMax meet` alignment so its screen remains attached at every ratio.
+`scripts/app-window/record.mjs` takes the last commit of the app from `../lomi`
+(uncommitted work never reaches the site), serves its real interface and plays the
+scenes in Chromium. It writes to `src/app-window/`:
 
-Height remains a minimum rather than a fixed clipping boundary. Very short
-windows, enlarged text or long CMS copy can grow the scene naturally, keeping
-all text and actions readable through normal page scrolling. No inner hero
-scroll region or JavaScript resize handler is needed.
+- `<scene>.json`: the first markup and the timed changes.
+- `<scene>.html`: the finished window, sent by the server.
+- `app.css`: only the app's own rules that the scenes use, scoped to `.lomi-app`.
+- `hero.webp`, `remote.webp`: pictures for the Product menu.
 
-The complete scene is server-rendered with a single shared screen image.
-It requires no hero JavaScript, Canvas, WebGL, or animation loop. The device
-artwork is decorative; the figure gets its accessible name from the CMS
-`hero.previewAlt` field. Cloud images load eagerly at low priority, while the
-laptop image has high priority. Astro creates responsive local WebP files.
+Before writing, it replays the changes with the site's own code and stops if the
+result differs from the app. Run it again after the app's interface changes, with
+the app's dependencies installed.
 
-The hero's base surface is `#f6f8f4`, matching the initial document canvas and
-theme color. The header retains its light theme. Page scrolling, feature
-videos, newsletter, footer, and consent behavior are unchanged.
+- `scenes.mjs`: what happens in each window. Clicks and typing are real input.
+- `project.mjs`: the demo project; `tui.mjs`: the output of the two CLIs.
+- `backend.js`: answers the app's native calls (files, Git, terminals, chat).
+- `capture.js`: turns the live page into markup and changes.
+- `base.css`: isolates the window from the site's styles.
 
-The CMS controls the headline, description, actions, and optional screenshot
-inside the laptop. Legacy media-mode/video fields stay available for older
-layouts; this hero renders a static scene.
+The second screen of the shared session is the real mobile app, photographed in the
+iOS simulator with a fictional account. Lomi Mobile is not public, so its capture script,
+`scripts/app-window/phone.mjs`, is ignored by Git and stays with the maintainers. The first
+screenshot, and the parts of later ones that differ from it, are in
+`src/assets/product/mobile-app/terminal/`. Beside it are the finished session,
+`terminal.webp`, and the home screen, `workspace-home-dark.png`; the Product menu shows both.
+
+Both screens play the steps in `remote-session.mjs`, in one grid: while a phone shows a
+terminal, Lomi sizes that terminal to the phone and the computer scales it. If the
+phone's grid changes, update `phoneGrid` and record `remote` again.
+
+Three things are not in the app's markup and are added: the macOS window buttons
+(`traffic-lights.png`, cut from a real screenshot), the page inside the browser
+panel, and block characters, which the app's accelerated terminal draws as shapes.
+Do not edit the generated files.
+
+## Playback
+
+`AppWindow.astro` places a window and scales it to its column; `min` is the
+smallest scale, below which the window is cut on the right. Inside a `[data-scene]`
+root, `scene.ts` loads the recording shortly before it is seen and plays it once,
+only while visible. Elements with `data-at`, `data-until` (ms) and `data-type`
+share its clock; the phone in `SharedSession.astro` uses them with the times of the
+`remote` scene. `SceneToggle.astro` pauses and replays.
+
+Without JavaScript or with reduced motion the finished window is shown and there
+is no toggle. The window is inert and hidden from assistive technology; a short
+text summary describes it.
+
+## Layout
+
+The window shows the whole product in one picture: three workspaces on the left,
+Claude Code and Codex side by side, and Git on the right. It sits in a thin frame
+whose corners carry the only colour, violet and Signal. Keep it flat: no tilt, glow
+or shapes over or behind the window.
+
+CLI names in the description get their icons from `src/data/compatible-clis.ts`.
+The headline is the page's largest type (`--display-size` in `global.css`), at the left
+like every other section, with the description and actions side by side under it so the
+window still starts on the first screen. The closing newsletter section repeats that size.
+
+Below 768px another recording, `hero-phone`, takes its place: the same work in the
+app's narrowest window, with Claude Code above Codex, so a phone shows both agents.
+Each screen loads only its own recording. Below 640px the actions share the full width.
+
+## The local cards
+
+`src/components/LocalPrinciples.astro` shows the real app above each statement, in
+the order of the CMS items: `local` (the app's data folder in a terminal), `about`
+and `keybinds` (two pages of the settings). Items after the third have text only.
+The settings are recorded in the app's narrowest window, 800px, and cropped to
+their list; the crop offsets in the styles are positions in that window, so check
+them after the settings change. `about` is recorded without the version number.
+
+## CMS
+
+The CMS controls the headline, description and both actions. Its accent, preview
+alt, poster, video and player fields are not rendered.
+
+## Checks
+
+`bun run test:pages` covers every page at five widths, the scene, a short screen,
+reduced motion and JavaScript disabled. Look at the hero at desktop, tablet and
+phone widths after changing it.

@@ -15,106 +15,37 @@ Open <http://localhost:4321>. Without `CMS_URL`, the site uses
 subpage defaults. A running database or CMS is not
 required to work on the layout.
 
-The page includes:
+The site is black with neutral greys and hairlines. Violet and lime mark only what
+is live, see [the brand system](docs/brand.md). The homepage shows, in order:
 
-- A light hero over cloud wallpaper, with left-aligned copy and a black
-  laptop on a concrete plinth showing the Lomi workspace.
-- A fixed navigation bar at the viewport's top edge: Product opens a three-column dropdown,
-  followed by Newsletter, Devlog, and Docs. Mobile Product uses a Back drill-in.
-- A `/devlog/` video archive with a featured latest episode, thumbnail cards
-  linking to YouTube, and an empty state until the first real episode is published.
-- A site-wide consent banner and Cookie settings, with optional YouTube media
-  blocked until permission and a `/cookies/` information page. See
-  [consent behavior and verification](docs/cookies.md).
-- An asymmetric feature gallery with six short native Lomi MP4 demos,
-  first-frame WebP posters, and a
-  native media dialog, including feature navigation, keyboard support, and
-  readable fallbacks.
-- A CLI compatibility list immediately after Features, with 15 desktop
-  integrations, locally bundled Iconify marks and a final “And more” item.
-  See [the CLI catalog and scope](docs/cli-compatibility.md).
-- A horizontal news and updates section before Newsletter. Four “Coming soon”
-  cards appear until the first Devlogs are published; then the latest six
-  recordings populate the section from the same CMS feed as `/devlog/`.
-- A current screenshot of the Lomi app in the hero, with project files, an
-  editor and terminal panes. Feature cards/dialogs show matching animated
-  captures from the app; Download has its own workspace overview, while
-  Devlog and Remote use a centered Lomi wordmark. Uploaded CMS media replaces
-  the hero screenshot.
-- A typographic newsletter invitation above the footer, with a compact
-  centered form below the copy on the same chalk canvas as Features. The shared
-  form handles pending, accepted and error states. See [newsletter layout and
-  verification](docs/newsletter.md).
-- A lime footer that fills exactly one viewport in both dimensions.
-- A dedicated `/download/` page linked from the hero, navigation, and footer.
-- A dedicated `/remote/` launch page, linked in Product, with a wide terminal
-  render in light mode on Tahoe, gray unavailable macOS/Windows/Linux badges
-  and a compact newsletter for release news. It retains a centered layout on
-  a white canvas.
-  See [Remote content boundaries and verification](docs/remote.md).
-- A dedicated `/mobile-app/` page in the same light visual style, with real
-  light/dark UI in phone mockups, gray unavailable store badges and a direct
-  newsletter signup for launch news.
-  Product starts with Features, followed by Remote and Mobile App; this also
-  updates older published workspace menus. See [Mobile App page](docs/mobile-app.md).
+- A [hero](docs/hero-scene.md): the headline above one Lomi window with two scripted
+  agent sessions and the changes they make.
+- A [feature gallery](docs/feature-gallery.md): one live HTML drawing of the app
+  that re-tiles per feature, with the real recordings in a dialog.
+- The [15 supported coding CLIs](docs/cli-compatibility.md).
+- A Lomi Remote introduction with one session on two screens, then a section on
+  what stays on your computer.
+- News and updates (the latest three releases until the first Devlog episode is
+  published), the FAQ, and the [newsletter](docs/newsletter.md).
 
-The footer follows the current viewport height with `100dvh` (`100vh` fallback).
-Its content scrolls inside the footer when a narrow or short window cannot fit
-everything; the outer footer keeps its exact size and every link stays reachable.
-The fixed header stays at the top on every page. Anchor offsets and the footer's
-top spacing account for its 72px desktop or 64px mobile height.
-The header is transparent over the hero and gains a softly blurred surface after
-scrolling or opening a menu. Without JavaScript, compact direct navigation links
-remain available at every width, without a disclosure covering the destination.
+The gallery, CLI list, Remote introduction and local-data section show and hide
+with **Features** in the CMS layout.
 
-The footer's large dark wordmark uses the original SVG paths, rendered as
-halftone dots. A mouse or pen gently parts the dots; clicking sends a ripple
-through them. It initializes on entry, stops drawing when settled or offscreen,
-and preserves touch scrolling. Reduced motion, unavailable Canvas 2D, and
-JavaScript-disabled browsers show the original static SVG.
+Other routes: `/download/`, [`/remote/`](docs/remote.md),
+[`/mobile-app/`](docs/mobile-app.md), [`/devlog/`](docs/devlog.md), guides and
+comparisons, and the legal pages `/privacy/`, `/terms/`, `/security/` and
+[`/cookies/`](docs/cookies.md).
 
-The document canvas follows the section at the viewport midpoint during native
-elastic overscroll in every direction: light fog for the hero, chalk for the main
-canvas, newsletter and Devlog, and lime for the footer. Physical top
-and bottom boundaries take their first/last section color.
-Updates run on input and section crossings; no idle animation is needed. The
-body keeps its own chalk surface. Without JavaScript, the homepage canvas retains its light hero surface and
-Devlog stays light. Native vertical bounce is contained on the homepage;
-other pages keep native bounce and scroll chaining.
-Firefox exposes one solid canvas color, so mixed sections share the midpoint
-section's edge color. The native OS trackpad gesture still needs manual QA.
+The header is a black bar with a Product menu. The footer draws the wordmark from
+small Signals that brighten around the pointer. Footer social profiles, labels and
+icons are configured in Payload under **Website → Footer → Socials**.
 
-Footer social profiles, labels and icons are configured in Payload under
-**Website → Footer → Socials**.
+The retired roadmap, workflow and download section content remains in Payload for
+compatibility and does not render on the landing page. Navigation omits links to
+retired sections and sends old download anchors to the download page. See [retired roadmap compatibility](docs/roadmap.md).
 
-Product copy comes from the desktop application's README. The hero uses the
-selected light Lomi workspace capture as its local fallback; the CMS poster
-can replace it. The retired roadmap, workflow, principles, FAQ and download
-section content remains in Payload for compatibility and does not render on
-the landing page. Navigation omits links to retired sections and sends old
-download anchors to the dedicated download page. See [retired roadmap
-compatibility](docs/roadmap.md).
-
-The [design analysis](docs/design-analysis.md) documents all six reference sites,
-Appllama, Coda, the four articles about generic AI content, and the decisions
-behind this layout.
-
-See [feature gallery behavior and verification](docs/feature-gallery.md) for
-placeholder media, Payload editing, responsive layout, and dialog controls.
-
-## Hero background and motion
-
-The selected composition is the homepage's only hero. It renders cloud
-wallpaper and the previous black laptop, with the Lomi workspace projected
-into its display at build time. It uses static HTML, CSS, and SVG and works
-without JavaScript. The agent dock has been removed.
-There is no variant picker or query-driven gallery.
-The hero fills the viewport with `100dvh` (`100vh` fallback), including the
-fixed header. It adapts its layout, typography and laptop size to both window
-dimensions. Long text and very short screens retain natural page scrolling.
-
-See [hero composition and verification](docs/hero-scene.md) for its layout,
-assets, CMS boundaries, and focused browser checks.
+The [design analysis](docs/design-analysis.md) documents the reference sites and
+decisions behind the earlier direction.
 
 ## Edit with Payload CMS
 
@@ -172,29 +103,31 @@ administrator initialization, persistent storage, domains, and automatic rebuild
 - `content/landing-schema.ts`: shared build-time content contract.
 - `content/links.ts`: link policy shared by Astro and Payload.
 - `content/load-landing.ts`: optional published-content fetch during rendering.
+- `content/releases.json`: release notes shown on the homepage, Devlog and
+  Download, refreshed with `node scripts/sync-releases.mjs`.
 - `cms/src/globals/Landing.ts`: matching editor fields and access rules.
 - `src/pages/index.astro`: rendering of the CMS-authored section order.
-- `src/components/FeatureGallery.astro`: feature previews and dialog layout.
-- `src/components/feature-gallery.ts`: dialog navigation, motion, and focus.
+- `src/components/AppWindow.astro` and `src/app-window/`: the Lomi windows, recorded
+  from the desktop app with `bun run app-window`; the phone screens are
+  simulator screenshots of the mobile app. See [the hero](docs/hero-scene.md).
+- `src/components/Hero.astro`, `HomeRemote.astro`, `SharedSession.astro`: the
+  scenes, played by `scene.ts` and `SceneToggle.astro`.
+- `src/components/Footer.astro` and `signal-mark.ts`: footer and its dotted wordmark.
+- `src/components/FeatureGallery.astro`: features.
 - `src/components/CliCompatibility.astro` and `src/data/compatible-clis.ts`:
-  the verified desktop CLI list, rendered directly after Features.
-- `src/components/HomeUpdates.astro` and `src/components/updates-carousel.ts`:
-  homepage Devlog cards, empty-state artwork and native carousel controls.
-- `src/components/NewsletterSection.astro`: the final homepage newsletter composition.
-- `src/components/NewsletterSignup.astro`: shared accessible signup markup and states.
-- `src/components/newsletter-signup.ts`: per-instance form state and request lifecycle.
+  the verified desktop CLI list.
+- `src/components/HomeUpdates.astro`, `updates-carousel.ts` and `Faq.astro`.
+- `src/components/NewsletterSection.astro`, `NewsletterSignup.astro` and
+  `newsletter-signup.ts`: signup composition, markup and request lifecycle.
 - `src/pages/devlog.astro` and `src/components/DevlogCard.astro`: the Devlog archive.
 - `content/load-devlogs.ts`: published, paginated Devlog collection fetch.
 - `cms/src/collections/Devlogs.ts`: episode drafts, thumbnails and publication.
-- `src/pages/download.astro`: the dedicated installer and package page.
+- `src/components/DownloadPage.astro` and `src/lib/downloads.ts`: installers.
+- `src/layouts/LegalLayout.astro` and `ResourceLayout.astro`: legal pages and guides.
 - `src/components/Header.astro`: Product groups, responsive disclosure, and routing.
-- `src/styles/global.css`: responsive layout and brand tokens.
-- `src/components/`: navigation, footer, features, original clouds, forms, icons.
-- `src/components/Hero.astro` and `src/components/hero/`: the cloud hero and
-  actions; `WorkspaceDeck.astro` and `src/lib/laptop-screen.ts` render its laptop.
-- `src/components/HeroVideo.astro`: archived inline player and playback lifecycle.
+- `src/styles/global.css`: brand tokens, type, buttons and the pane mosaic.
 - `src/data/site.ts`: fixed product/repository destinations.
-- `src/layouts/Layout.astro`: metadata and local fonts.
+- `src/layouts/Layout.astro`: metadata and font preload.
 
 Payload's **Website** editor covers navigation and Product groups, footer and
 socials, branding and colors, SEO, homepage layout, media, features,
@@ -204,29 +137,19 @@ See [the editing guide](docs/cms-editing.md) for field locations, templates,
 media modes, publishing and the settings intentionally kept in code.
 See [Devlog publishing](docs/devlog.md) to add the first episode.
 
-## Video and download behavior
+## Download behavior
 
-The homepage hero uses a static product image. Its text, actions, and optional
-poster come from the CMS. Archived video/player fields and `HeroVideo.astro`
-remain available for older layouts, but do not render in the desktop hero.
-Feature-gallery videos and their native media dialog retain their existing
-behavior. See [feature gallery](docs/feature-gallery.md).
+The hero, navigation and legacy CMS download links lead to `/download/`. It
+offers seven installers: macOS DMG for Apple silicon and Intel, Windows EXE and
+MSI, and Linux AppImage, DEB and RPM, plus the `yay -S lomi-bin` command for
+Arch Linux and installation steps per system. Build-time links come from
+`content/releases.json`; in the browser the latest GitHub release replaces them.
+A visitor arriving from another page of the site gets the download started
+automatically. The website does not install software.
 
-The hero, navigation, and legacy CMS download links lead to `/download/`. The
-page shares the homepage's white canvas, Geist typography and lime action.
-A complete download chooser groups the system, package and primary action
-beside an editable product preview with the shared placeholder. Local Iconify Simple Icons
-identify each system. The copyable Arch Linux command appears only when
-Linux is selected and precedes the product image on small screens.
-The page uses the latest stable primary GitHub release to offer the available seven
-installer formats: macOS DMG for Apple silicon and Intel, Windows EXE and MSI,
-and Linux AppImage, DEB, and RPM. Arch Linux uses `yay -S lomi-bin`. Version and
-asset availability come from GitHub; unavailable packages stay unavailable. A
-release-page fallback remains usable when release loading fails or JavaScript
-is disabled. Release notes continue to link directly to GitHub. Arch users run
-the displayed command in their own terminal; the website does not install software.
+## Newsletter
 
-The newsletter renders above the footer. Its email field and submit button stay
+The newsletter renders near the end of the page. Its email field and submit button stay
 disabled with an explicit unavailable message until `PUBLIC_NEWSLETTER_ENDPOINT`
 is configured. Follow
 [the auth service's setup](../auth-app/NEWSLETTER.md), including its operator
@@ -234,8 +157,7 @@ qualification and key rotation. The endpoint must be HTTPS and end
 in exactly `/v1/newsletter/subscribe`, without credentials, a query, or fragment.
 The existing backend subscribes immediately; there is no confirmation step.
 The form shows success only for HTTP 202 with `{ "accepted": true }`. Pending
-requests disable both controls; failures retain the email for a retry. A brief
-postal stamp appears after acceptance, with reduced motion respected. Without
+requests disable the button; failures retain the email for a retry. Without
 JavaScript, the form stays disabled and explains that JavaScript is required.
 The browser sends only an email, without credentials or provider keys. Remove
 the obsolete `PUBLIC_PLUNK_API_KEY` from build/host settings.
@@ -246,19 +168,10 @@ PUBLIC_NEWSLETTER_ENDPOINT=https://auth.example.com/v1/newsletter/subscribe bun 
 
 ## Feature demonstration videos
 
-Feature cards play recordings of the native Lomi window over the
-original Tahoe wallpaper. The recording contains the application's actual
-macOS titlebar. There is no additional window chrome drawn by the website.
-Each clip has its own duration (8.8–17 seconds). Terminals (Claude Code and
-Codex), workspaces, browser previews, and AI chat keep a stationary camera;
-code and Git use one gentle
-zoom around the action and return to the full window before looping. Timing
-and camera cues live in `media/feature-demos/cues.json`. The app window has no
-added border, and preparation trims the thin captured macOS frame outline.
-
-The MP4s and first-frame WebP posters used by Astro are shipped in
-`src/assets/product/demos/`. Render full wallpaper compositions and optional
-GIF exports from those assets with:
+Recordings of the native Lomi window open from the feature gallery's **Watch the
+recording** buttons. The MP4s and posters are in `src/assets/product/demos/`;
+timing and camera cues are in `media/feature-demos/cues.json`. To prepare new
+captures and render wallpaper compositions (and optional GIFs):
 
 ```sh
 node scripts/prepare-feature-videos.mjs
@@ -266,30 +179,27 @@ node scripts/render-feature-demos.mjs --quality delivery
 ```
 
 See [the composition documentation](media/feature-demos/README.md) for cue
-coordinates and render options. Playback loads only visible previews and pauses
-outside the viewport or behind the modal. There are no play/pause buttons in
-the gallery. Reduced-motion preferences disable automatic playback and camera
-movement. Without JavaScript, the native first-frame poster remains visible.
+coordinates and render options.
 
 ## Build and preview
 
 ```sh
 bun run check
+bun run test:pages # needs the dev server running
 bun run build
 bun run preview --port 4322
 ```
 
 ## Before launch
 
-Review all copy, release readiness, and the screenshot.
+Review all copy, release readiness, and the screenshots.
 Add any approved legal/privacy content appropriate to the final site. Configure
 the real public origin, CMS storage/secret, and newsletter backend; connect a
 deployment rebuild hook if desired. Then deploy the Astro `dist/` output when
 ready.
 
-The site uses local Geist and JetBrains Mono fonts, a white opening composition,
-and Lomi's Lime accent. The page ships no hydrated React islands; the JSX
-components render static HTML and native elements provide interaction. YouTube is embedded only after
-external-media permission, including a remembered valid preference. There are no site trackers, runtime Iconify
-calls, or external font requests. Asset provenance is
-recorded in [docs/assets.md](docs/assets.md).
+The site is dark, uses local Mona Sans and Geist Mono fonts and Lomi's Signal
+accent. The page ships no hydrated React islands; the JSX components render
+static HTML and native elements provide interaction. There are no site trackers,
+runtime Iconify calls, or external font requests. Asset provenance is recorded in
+[docs/assets.md](docs/assets.md).

@@ -1,0 +1,43 @@
+---
+// One terminal session on two screens, both recorded from the apps by scripts/app-window/ in the same steps.
+// The phone is a screenshot of Lomi Mobile plus the parts of later screenshots that differ from it, on the
+// recording's clock.
+import AppWindow from './AppWindow.astro';
+import IPhone from './IPhone.astro';
+import SceneToggle from './SceneToggle.astro';
+import { parts } from '../assets/product/mobile-app/terminal/parts.json';
+
+const files = import.meta.glob<string>('../assets/product/mobile-app/terminal/*.webp', { query: '?url', import: 'default', eager: true });
+const screen = parts.map((part) => ({ ...part, src: files[`../assets/product/mobile-app/terminal/${part.at}.webp`] }));
+---
+
+<div class="shared" data-scene>
+  <p class="sr-only">A terminal session is open on a computer and on a phone. A permission question is answered on the phone, and both screens continue together.</p>
+  <div class="desk"><AppWindow scene="remote" min={.62} /></div>
+  <div class="phone" aria-hidden="true">
+    <IPhone>
+      <div class="screen">
+        {screen.map((part) => <img src={part.src} alt="" width={part.width} height={part.height} loading="lazy" decoding="async" data-at={part.at || undefined} style={`left: ${part.left}px; top: ${part.top}px; width: ${part.width}px`} />)}
+      </div>
+    </IPhone>
+  </div>
+  <div class="control"><SceneToggle /></div>
+</div>
+
+<style>
+  .shared { position: relative; height: 100%; min-height: 520px; overflow: hidden; border-radius: inherit; background: var(--faint-light); container-type: inline-size; }
+  .shared p { margin: 0; }
+  .desk { position: absolute; top: 9%; left: 6%; width: 78%; }
+  .phone { position: absolute; right: 5%; bottom: 4%; height: min(92%, 640px); aspect-ratio: 436 / 902; }
+  /* The whole screen is scaled at once, so the parts stay exactly on the first screenshot. It has two pixels
+     a point and the frame is 436 points wide. */
+  .screen { position: relative; width: 804px; height: 1748px; transform: scale(tan(atan2(100cqw, 872px))); transform-origin: 0 0; }
+  .screen img { position: absolute; }
+  .screen img[data-at] { transform: none; transition: none; }
+  .control { position: absolute; bottom: 12px; left: 16px; border-radius: 8px; background: rgb(10 10 10 / .6); color: #fff; }
+  .control :global(.scene-toggle) { margin: 0; color: #fff; }
+  @container (max-width: 520px) {
+    .desk { top: 5%; left: 4%; width: 92%; }
+    .phone { height: 80%; }
+  }
+</style>

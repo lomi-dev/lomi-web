@@ -1,11 +1,11 @@
 # Website consent
 
-The cookie interface follows the existing white, ink and lime website palette.
+The cookie interface follows the website's dark palette.
 `Layout.astro` includes one nonmodal card at the lower-right on every route.
 Customize smoothly expands that same card into preferences; it does not open a
 second window, trap focus or lock page scrolling. A visible rejection action is
 available alongside customization and acceptance. Preferences
-remain available through the Cookie settings link in both footer variants.
+remain available through the Cookie settings link in the footer.
 `/cookies/` explains the actual browser storage and third-party requests; it is
 a technical notice, not a substitute for a complete operator privacy policy.
 
@@ -14,8 +14,8 @@ a technical notice, not a substitute for a complete operator privacy policy.
 - Essential preference storage: local browser storage solely remembers consent
   or refusal. It is not an HTTP cookie and is not sent to the server.
 - Optional external media: YouTube embeds and the official player API. Both stay
-  unloaded until explicit permission. A local, labelled Allow action explains
-  the provider before granting permission to load its player.
+  unloaded until explicit permission. No page currently embeds a video; Devlog
+  cards link out to YouTube.
 - No separate analytics or advertising tools are installed. Local assets,
   GitHub release lookups and submit-only newsletter requests are not assigned
   invented tracking categories. Newsletter signup remains a separate action.
@@ -50,8 +50,7 @@ does not prescribe a single universal consent lifetime.
 Storage denial or quota failure leaves the explicit choice in memory for the
 current tab and displays a visible notice. No network request logs a consent
 identifier or email. Changes in another tab, removal or clearing storage there,
-and expiry revoke media promptly. A visit with JavaScript disabled never loads
-the embedded player and retains the original outbound YouTube link.
+and expiry revoke media promptly.
 
 ## Integration
 
@@ -61,13 +60,12 @@ the embedded player and retains the original outbound YouTube link.
   resizing return to the natural content height.
 - `CookieSettingsLink.astro`: shared settings entry; without JavaScript it links
   to the information page.
-- `HeroVideo.astro` and the retained `VideoDialog.astro`: check permission before
-  media starts and guard asynchronous API/player callbacks. Both use the same
-  consent state, including revocation.
+- `VideoDialog.astro`: retained YouTube player that checks permission before
+  media starts and on revocation. No page imports it.
 - `lomi:consent-settings`: expands the preferences card. The store's
   `requestConsentSettings(trigger)` helper also carries a focus-return target.
 - `lomi:consent-storage-error`: informs the UI that a choice only applies to this
-  visit. The video flow also shows this notice within its native modal.
+  visit.
 
 The initial banner does not take focus or block reading. Closing preferences
 without saving leaves the prior decision intact. Optional controls start off.

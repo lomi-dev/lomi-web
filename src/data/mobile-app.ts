@@ -4,9 +4,8 @@ export const mobileAppPage = {
     description: 'A mobile companion for Lomi Remote is in development for iOS and Android. Get updates and explore the Lomi Remote workflow.',
   },
   title: 'Lomi Mobile.',
-  description: 'Your workspaces and terminals, on your phone.',
+  description: 'Your workspaces and terminals, on your phone. In development for iOS and Android.',
   showcase: {
-    eyebrow: 'A remote view of your workspace',
     title: 'Pick up the thread from your phone.',
     description: '',
     capabilities: [

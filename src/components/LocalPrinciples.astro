@@ -1,48 +1,70 @@
 ---
-import { Picture } from 'astro:assets';
-import history from '../assets/product/source-control.png';
 import type { Landing } from '../../content/landing-schema';
+import AppWindow from './AppWindow.astro';
 interface Props { content: Landing['principles'] }
 const { content } = Astro.props;
+// The real app behind each statement, in the order of the CMS items.
+const scenes = [
+  { name: 'local', summary: 'A Lomi terminal lists the app data folder on this Mac: chats, session, shortcuts and themes. API keys are in the macOS keychain.' },
+  { name: 'about', summary: 'Lomi settings: the license is Apache 2.0, with a link to the source code on GitHub.' },
+  { name: 'keybinds', summary: 'Lomi settings: a search for "split" finds the shortcuts for a terminal beside and below the active panel.' },
+];
 ---
 
-<section class="section principles" id="local" aria-labelledby="principles-title">
-  <div class="shell principles-layout">
-    <div class="principles-copy">
-      <p class="eyebrow"><i class="sig" aria-hidden="true"></i>{content.eyebrow}</p>
+<section class="section" id="local" aria-labelledby="principles-title">
+  <div class="shell">
+    <div class="head">
       <h2 id="principles-title">{content.title}</h2>
       <p class="section-description">{content.description}</p>
-      <ol class="principles-list">
-        {content.items.map((item, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3>{item.title}</h3><p>{item.description}</p></div></li>)}
-      </ol>
     </div>
 
-    {/* A real capture of Lomi's Git history: the commits and diffs live on this machine. */}
-    <figure class="principles-shot">
-      <Picture src={history} formats={['avif', 'webp']} widths={[960, 1440, 2160]} sizes="(max-width: 960px) 150vw, 960px" alt="Lomi's Source Control: a clean working tree beside a commit, its 34 changed files and a diff of a TypeScript file." loading="lazy" />
-    </figure>
+    <ul class="cards" role="list">
+      {content.items.map((item, index) => {
+        const scene = scenes[index];
+        return <li data-scene={scene && ''}>
+          {scene && <div class:list={['view', scene.name]}><p class="sr-only">{scene.summary}</p><div><AppWindow scene={scene.name} /></div></div>}
+          <div class="text"><h3>{item.title}</h3><p>{item.description}</p></div>
+        </li>;
+      })}
+    </ul>
   </div>
 </section>
 
 <style>
-  .principles { position: relative; overflow: clip; border-top: 1px solid var(--line); }
-  .principles-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(48px, 7vw, 112px); align-items: center; }
-  .principles h2 { margin-top: 20px; max-width: 12ch; }
-  .principles .section-description { margin-top: 24px; }
-  .principles-list { margin: 40px 0 0; padding: 0; list-style: none; }
-  .principles-list li { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding-block: 20px; border-top: 1px solid var(--line); }
-  .principles-list li > span { padding-top: 4px; color: var(--color-violet-300); font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
-  .principles-list h3 { font-size: 18px; }
-  .principles-list p { margin-top: 6px; color: var(--color-text-secondary); font-size: 15px; line-height: 1.6; max-width: 46ch; }
+  .head { display: grid; grid-template-columns: var(--columns); gap: 20px var(--column-gap); align-items: last baseline; }
+  .head h2 { max-width: 14ch; }
 
-  .principles-shot { width: 960px; margin: 0; border-radius: 11px; box-shadow: 0 0 0 1px rgb(247 247 249 / .12), 0 40px 120px -30px rgb(0 0 0 / .85), 0 0 120px -30px rgb(114 59 250 / .4); }
-  .principles-shot :global(img) { border-radius: 11px; }
+  .cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin: clamp(36px, 4.4vw, 60px) 0 0; padding: 0; list-style: none; }
+  .cards li { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #080808; }
+  .cards li:first-child { grid-row: span 2; }
+  .cards li:not(:first-child) { container-type: inline-size; }
+  .text { padding: 22px 28px 26px; }
+  .text p { max-width: 46ch; margin-top: 6px; color: var(--color-text-soft); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+  .cards li:not(:first-child) .text { padding-inline: calc(28 / 540 * 100cqw); }
 
-  @media (max-width: 960px) {
-    .principles-layout { grid-template-columns: minmax(0, 1fr); }
-    .principles-shot { width: 130%; }
+  .view { position: relative; flex: 1 0 auto; overflow: hidden; container-type: inline-size; }
+  .view > div { position: absolute; }
+  /* A window that runs past the card's right edge. */
+  .local { min-height: 500px; border-bottom: 1px solid var(--line); }
+  .local > div { top: 28px; left: 28px; width: max(700px, 100cqw + 170px); }
+  /* One page of the settings: the 540px right of the menu, at x 235 in an 800px window, fill the card. */
+  .about, .keybinds { aspect-ratio: 540 / 250; mask-image: linear-gradient(#000 76%, transparent); }
+  .about > div, .keybinds > div { --unit: calc(100cqw / 540); left: calc(-235 * var(--unit)); width: calc(800 * var(--unit)); }
+  .about > div { top: calc(-211 * var(--unit)); }
+  .keybinds > div { top: calc(-90 * var(--unit)); }
+
+  @media (max-width: 959px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 560px) {
-    .principles-shot { width: 170%; }
+  @media (min-width: 640px) and (max-width: 959px) {
+    .cards li:not(:first-child) { flex-direction: row-reverse; }
+    .about, .keybinds { flex: 0 0 62%; }
+    .cards li:not(:first-child) .text { flex: 1; align-self: center; padding: 0 0 0 28px; }
+  }
+  @media (max-width: 639px) {
+    .text { padding: 16px 18px 20px; }
+    .local { min-height: 372px; }
+    .local > div { top: 18px; left: 18px; }
   }
 </style>

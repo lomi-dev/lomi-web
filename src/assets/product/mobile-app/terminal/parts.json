@@ -1,0 +1,91 @@
+{
+  "app": "d7cfa8f",
+  "width": 804,
+  "height": 1748,
+  "parts": [
+    {
+      "at": 0,
+      "left": 0,
+      "top": 0,
+      "width": 804,
+      "height": 1748
+    },
+    {
+      "at": 600,
+      "left": 0,
+      "top": 641,
+      "width": 771,
+      "height": 346
+    },
+    {
+      "at": 3700,
+      "left": 129,
+      "top": 1021,
+      "width": 124,
+      "height": 106
+    },
+    {
+      "at": 4200,
+      "left": 0,
+      "top": 594,
+      "width": 771,
+      "height": 533
+    },
+    {
+      "at": 4900,
+      "left": 0,
+      "top": 597,
+      "width": 487,
+      "height": 210
+    },
+    {
+      "at": 5900,
+      "left": 0,
+      "top": 703,
+      "width": 623,
+      "height": 108
+    },
+    {
+      "at": 7278,
+      "left": 25,
+      "top": 874,
+      "width": 75,
+      "height": 48
+    },
+    {
+      "at": 7356,
+      "left": 71,
+      "top": 874,
+      "width": 76,
+      "height": 48
+    },
+    {
+      "at": 7434,
+      "left": 118,
+      "top": 874,
+      "width": 75,
+      "height": 48
+    },
+    {
+      "at": 7512,
+      "left": 165,
+      "top": 874,
+      "width": 75,
+      "height": 48
+    },
+    {
+      "at": 7590,
+      "left": 211,
+      "top": 874,
+      "width": 76,
+      "height": 48
+    },
+    {
+      "at": 7642,
+      "left": 258,
+      "top": 874,
+      "width": 60,
+      "height": 48
+    }
+  ]
+}

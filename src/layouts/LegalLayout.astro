@@ -1,0 +1,73 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { activeLandingLinks } from '../data/navigation';
+import { loadLanding } from '../../content/load-landing';
+
+interface Props {
+  seoTitle: string;
+  description: string;
+  title: string;
+  intro: string;
+}
+
+const { seoTitle, description, title, intro } = Astro.props;
+const content = await loadLanding(import.meta.env.CMS_URL);
+const footerContent = {
+  ...content.footer,
+  groups: content.footer.groups.map((group) => ({
+    ...group,
+    links: activeLandingLinks(group.links, content.layout).map((link) => ({
+      ...link,
+      href: link.href.startsWith('#') ? `/${link.href}` : link.href,
+    })),
+  })).filter((group) => group.links.length > 0),
+};
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const legalPages = [['Privacy', '/privacy/'], ['Terms', '/terms/'], ['Security', '/security/'], ['Cookies', '/cookies/']];
+---
+
+<Layout title={seoTitle} description={description} website={content} themeColor="#000000">
+  <Header content={content.navigation} site={content.site} layout={content.layout} theme="dark" />
+  <main id="main" tabindex="-1">
+    <article class="shell legal">
+      <header>
+        <h1>{title}</h1>
+        <div class="opening">
+          <p class="intro">{intro}</p>
+          {Astro.slots.has('updated') && <p class="updated"><slot name="updated" /></p>}
+        </div>
+      </header>
+      <slot />
+      <nav aria-label="Legal pages">
+        {legalPages.map(([label, href]) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </article>
+  </main>
+  <Footer content={footerContent} site={content.site} layout={content.layout} />
+</Layout>
+
+<style>
+  .legal { padding-block: calc(var(--site-header-height) + clamp(48px, 7vw, 104px)) clamp(64px, 9vw, 112px); overflow-wrap: break-word; }
+  h1 { font-size: clamp(44px, 7vw, 96px); }
+  .opening { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 48px; margin-block: 28px clamp(40px, 5vw, 72px); }
+  .intro { max-width: 56ch; color: var(--color-text-soft); font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+  .updated { color: var(--color-text-secondary); }
+  .legal :global(section) { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px clamp(24px, 4vw, 64px); align-items: start; padding-block: clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); }
+  .legal :global(section > h2) { position: sticky; top: calc(var(--site-header-height) + 24px); font-size: 24px; font-weight: 560; letter-spacing: -.025em; line-height: 1.2; }
+  .legal :global(section > div) { min-width: 0; max-width: 54ch; color: var(--color-text-body); font-size: 16px; line-height: 1.7; }
+  .legal :global(section > div > * + *) { margin-top: 16px; }
+  .legal :global(ul) { margin-block: 0; padding-left: 22px; list-style: disc; }
+  .legal :global(li) { padding-left: 3px; }
+  .legal :global(li + li) { margin-top: 12px; }
+  .legal :global(li::marker) { color: var(--color-night-500); }
+  .legal :global(strong) { color: var(--color-ink); font-weight: 600; }
+  .legal :global(section a:not([class])) { color: var(--color-violet-300); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; }
+  .updated :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 4px; }
+  nav a[aria-current] { color: var(--color-ink); text-decoration: none; }
+  @media (hover: hover) { .legal :global(section a:not([class]):hover), .updated :global(a:hover), nav a:hover { color: var(--color-signal); } }
+  @media (max-width: 899px) { .legal :global(section) { grid-template-columns: minmax(0, 1fr); } .legal :global(section > h2) { position: static; } }
+</style>

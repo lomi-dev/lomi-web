@@ -1,29 +1,35 @@
 ---
-import { Picture } from 'astro:assets';
 import Icon from './Icon';
 import MediaPlaceholder from './MediaPlaceholder.astro';
 import { devlogWatchUrl, type Devlog } from '../../content/devlog-schema';
 import { resolveMedia, type MediaAsset } from '../../content/editor-schema';
-import wordmark from '../assets/lomi-wordmark.svg?raw';
-import workspace from '../assets/product/workbench.png';
-import git from '../assets/product/demos/git-poster.webp';
+import releases from '../../content/releases.json';
 
 interface Props { episodes: Devlog[]; language: string; watchLabel: string; placeholderLogo?: MediaAsset | null }
 const { episodes, language, watchLabel, placeholderLogo } = Astro.props;
 const latest = episodes.slice(0, 6);
-const brand = resolveMedia(placeholderLogo, import.meta.env.CMS_URL);
 let dateFormat: Intl.DateTimeFormat;
 try { dateFormat = new Intl.DateTimeFormat(language, { year:'numeric', month:'short', day:'numeric', timeZone:'UTC' }); }
 catch { dateFormat = new Intl.DateTimeFormat('en', { year:'numeric', month:'short', day:'numeric', timeZone:'UTC' }); }
-const placeholders = [
-  { art: 'brand', title: 'From the Lomi devlog', description: 'Notes and recordings from the development of Lomi.' },
-  { art: 'workspace', title: 'Inside the workspace', description: 'A closer look at the editor, terminals and browser working together.' },
-  { art: 'git', title: 'From terminal to commit', description: 'Everyday development, from the first command to the final diff.' },
-  { art: 'app', title: 'Building Lomi', description: 'New features, small improvements and the decisions behind them.' },
-];
 ---
 
-<section id="updates" class="home-updates" data-home-updates data-scroll-surface aria-labelledby="updates-title">
+{latest.length === 0 ? <section id="updates" class="section" aria-labelledby="updates-title">
+  <div class="shell">
+    <div class="releases-head">
+      <h2 id="updates-title">Latest releases</h2>
+      <a class="button button-secondary button-compact" href="/devlog/">See the devlog<Icon name="arrow" width={16} height={16} /></a>
+    </div>
+    <ul class="releases" role="list">
+      {releases.slice(0, 3).map((release) => <li>
+        <a href={release.href}>
+          <time datetime={release.date}>{dateFormat.format(new Date(release.date))}</time>
+          <span>{release.summary}</span>
+          <Icon name="diagonal" width={22} height={22} />
+        </a>
+      </li>)}
+    </ul>
+  </div>
+</section> : <section id="updates" class="home-updates" data-home-updates aria-labelledby="updates-title">
   <div class="updates-heading">
     <h2 id="updates-title">Lomi news &amp; updates</h2>
     <div class="updates-actions">
@@ -36,7 +42,7 @@ const placeholders = [
   </div>
 
   <ul id="updates-list" class="updates-rail" data-updates-rail tabindex="0" aria-label="Latest updates" role="list">
-    {latest.length ? latest.map((episode) => {
+    {latest.map((episode) => {
       const thumbnail = resolveMedia(episode.thumbnail, import.meta.env.CMS_URL);
       const titleId = `update-${episode.id}`;
       return <li data-update-card>
@@ -54,24 +60,9 @@ const placeholders = [
           </a>
         </article>
       </li>;
-    }) : placeholders.map((item) => <li data-update-card>
-      <article class="update-card" data-update-placeholder>
-        <div class:list={['update-cover', `update-art-${item.art}`]} aria-hidden="true">
-          {item.art === 'brand' ? <div class="update-wordmark">{brand ? <img src={brand.url} alt="" width={brand.width ?? 491} height={brand.height ?? 202} loading="lazy" /> : <Fragment set:html={wordmark} />}</div>
-            : item.art === 'workspace' ? <Picture src={workspace} alt="" widths={[480, 800]} formats={['webp']} sizes="(max-width: 600px) 82vw, 420px" loading="lazy" />
-            : item.art === 'git' ? <Picture src={git} alt="" widths={[480, 800]} formats={['webp']} sizes="(max-width: 600px) 82vw, 420px" loading="lazy" />
-            : <img class="update-app-icon" src="/icons/lomi-app-icon.svg" alt="" width="112" height="112" loading="lazy" />}
-        </div>
-        <div class="update-copy">
-          <span class="update-category">Devlog</span>
-          <h3>{item.title}</h3>
-          <p>{item.description}</p>
-          <span class="update-soon">Coming soon</span>
-        </div>
-      </article>
-    </li>)}
+    })}
   </ul>
-</section>
+</section>}
 
 <script>
   import { initUpdatesCarousel } from './updates-carousel';
@@ -79,7 +70,19 @@ const placeholders = [
 </script>
 
 <style>
-  .home-updates { --scroll-surface-color:var(--color-chalk); --updates-gutter:max(clamp(20px,5.2vw,96px),calc((100vw - 1440px)/2)); padding:32px 0 80px; background:var(--color-chalk); color:var(--color-ink); }
+  .releases-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .releases { margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; list-style: none; }
+  .releases li { border-top: 1px solid var(--line); }
+  .releases li:last-child { border-bottom: 1px solid var(--line); }
+  .releases li > a { position: relative; text-decoration: none; display: grid; grid-template-columns: var(--columns); gap: 12px var(--column-gap); align-items: center; padding-block: clamp(22px, 2.4vw, 34px); isolation: isolate; }
+  .releases a::before { position: absolute; inset: 0 -20px; z-index: -1; border-radius: 14px; background: rgb(255 255 255 / .05); opacity: 0; transition: opacity var(--dur) ease-out; content: ''; }
+  .releases time { color: var(--color-text-secondary); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .releases span { max-width: 62ch; font-size: clamp(17px, 1.5vw, 20px); font-weight: 480; letter-spacing: -.012em; line-height: 1.45; text-wrap: pretty; }
+  .releases :global(svg) { color: var(--color-text-secondary); transition: transform var(--dur) var(--ease-out), color var(--dur) ease-out; }
+  @media (hover: hover) { .releases a:hover::before { opacity: 1; } .releases a:hover :global(svg) { color: var(--color-signal); transform: translate(3px, -3px); } }
+  @media (min-width: 768px) { .releases :is(span, :global(svg)) { grid-area: 1 / 2; } .releases span { padding-right: 56px; } .releases :global(svg) { justify-self: end; } }
+  @media (max-width: 767px) { .releases li > a { grid-template-columns: minmax(0, 1fr) auto; } .releases time { grid-column: 1 / -1; font-size: 14px; } .releases :global(svg) { align-self: start; } }
+  .home-updates { --updates-gutter:max(clamp(20px,3.4vw,48px),calc((100vw - 1320px)/2)); padding:clamp(80px,9vw,128px) 0; background:var(--color-chalk); color:var(--color-ink); }
   .updates-heading { display:flex; align-items:center; justify-content:space-between; gap:32px; margin-inline:var(--updates-gutter); }
   .updates-actions { display:flex; align-items:center; flex-shrink:0; gap:18px; }
   .updates-buttons { display:flex; gap:8px; }
@@ -97,23 +100,15 @@ const placeholders = [
   .update-cover { position:relative; flex-shrink:0; width:100%; aspect-ratio:16/9; overflow:hidden; background:var(--color-night-850); }
   .update-cover > img, .update-cover :global(picture), .update-cover :global(picture > img) { display:block; width:100%; height:100%; object-fit:cover; transition:transform var(--dur-slow) var(--ease-out); }
   .update-cover :global(.media-placeholder[data-media-placeholder]) { border:0; border-radius:0; }
-  .update-art-brand { display:grid; place-items:center; }
-  .update-wordmark { width:43%; max-width:200px; color:var(--color-ink); }
-  .update-wordmark :global(svg), .update-wordmark > img { display:block; width:100%; height:auto; max-height:90px; object-fit:contain; }
-  .update-art-workspace :global(img) { object-position:center 20%; }
-  .update-art-git :global(img) { object-position:center; }
-  .update-art-app { display:grid; place-items:center; }
-  .update-cover > .update-app-icon { width:96px; height:96px; border-radius:22px; }
   .update-copy { display:flex; flex:1; flex-direction:column; align-items:flex-start; padding:22px 24px 24px; }
-  .update-copy time, .update-category { color:var(--color-text-secondary); font-family:var(--font-mono); font-size:12px; font-weight:500; letter-spacing:.04em; line-height:1.3; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+  .update-copy time { color:var(--color-text-secondary); font-size:14px; line-height:1.3; font-variant-numeric:tabular-nums; }
   .update-copy h3 { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:10px; overflow-wrap:anywhere; }
   .update-copy p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin:12px 0 0; color:var(--color-text-secondary); font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
-  .update-read, .update-soon { display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-top:auto; padding-top:24px; font-size:14px; font-weight:600; line-height:1.5; }
-  .update-soon { color:var(--color-text-secondary); }
+  .update-read { display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-top:auto; padding-top:24px; font-size:14px; font-weight:600; line-height:1.5; }
   .update-link:focus-visible { outline-offset:-3px; }
   .updates-rail:focus-visible { outline-offset:-3px; border-radius:0; }
   @media(hover:hover) {
-    .updates-buttons button:not(:disabled):hover { border-color:var(--color-night-600); background:rgb(247 247 249 / .08); }
+    .updates-buttons button:not(:disabled):hover { border-color:var(--color-night-600); background:rgb(255 255 255 / .08); }
     .update-card:has(.update-link):hover { transform:translateY(-2px); border-color:var(--line-strong); }
     .update-card:has(.update-link):hover .update-cover > img, .update-card:has(.update-link):hover .update-cover :global(picture > img) { transform:scale(1.03); }
     .update-link:hover .update-read { text-decoration:underline; text-underline-offset:4px; }

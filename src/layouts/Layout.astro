@@ -14,7 +14,6 @@ interface Props {
   title: string;
   description: string;
   themeColor?: string;
-  edgeColor?: string;
   website?: Landing;
   robots?: string;
   article?: ArticleMetadata;
@@ -22,7 +21,7 @@ interface Props {
   breadcrumbs?: BreadcrumbItem[];
 }
 
-const { title, description, themeColor, edgeColor = 'var(--color-chalk)', website, robots = 'index,follow', article, jsonLd, breadcrumbs } = Astro.props;
+const { title, description, themeColor, website, robots = 'index,follow', article, jsonLd, breadcrumbs } = Astro.props;
 const site = website?.site ?? editorDefaults.site;
 const theme = site.theme;
 const favicon = resolveMedia(site.brand.favicon, import.meta.env.CMS_URL);
@@ -32,7 +31,7 @@ const uploadedSocialImage = resolveMedia(site.brand.socialImage, import.meta.env
 const canonical = canonicalUrl(Astro.url.pathname, Astro.site);
 const siteUrl = Astro.site ? new URL('/', Astro.site) : undefined;
 const socialImage = uploadedSocialImage?.url ?? (Astro.site ? new URL('/social-card.png', Astro.site) : undefined);
-const socialImageAlt = uploadedSocialImage?.alt || (uploadedSocialImage ? site.brand.name : 'Lomi: build side by side. The open-source workspace for agentic development.');
+const socialImageAlt = uploadedSocialImage?.alt || (uploadedSocialImage ? site.brand.name : 'Run your coding agents side by side. Lomi window with Claude Code, Codex and a Git panel.');
 const organizationId = siteUrl ? `${siteUrl.href}#organization` : undefined;
 const isHomepage = Astro.url.pathname === '/';
 const structuredData = siteUrl ? {
@@ -88,7 +87,7 @@ const structuredData = siteUrl ? {
 const additionalStructuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
-<html lang={site.language} style={{ '--page-edge-background': edgeColor, '--color-lime': theme.accent, '--color-lime-hover': theme.accentHover, '--color-lime-pressed': theme.accentPressed, '--color-ink': theme.ink, '--color-chalk': theme.background, '--color-paper': theme.paper, '--color-text-secondary': theme.muted, '--color-focus': theme.focus, '--color-dark': theme.dark, '--color-dark-text': theme.darkText, '--line': theme.line }}>
+<html lang={site.language} style={{ '--color-lime': theme.accent, '--color-lime-hover': theme.accentHover, '--color-lime-pressed': theme.accentPressed, '--color-ink': theme.ink, '--color-chalk': theme.background, '--color-paper': theme.paper, '--color-text-secondary': theme.muted, '--color-focus': theme.focus, '--color-dark': theme.dark, '--color-dark-text': theme.darkText, '--line': theme.line }}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -131,13 +130,10 @@ const additionalStructuredData = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jso
     <slot />
     <CookieConsent content={site.cookie} />
     <script>
-      import { initPageBackdrop } from '../components/page-backdrop';
-      initPageBackdrop();
-
       // Reveal: headings, copy and visuals of every section after the first rise in once.
       // Components that animate their own content (hero, release log, carousels) are skipped.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-        const targets = [...document.querySelectorAll<HTMLElement>('main section:not([data-enter]) :is(h2, .eyebrow, .section-description, figure, form, ol, .reveal-item)')]
+        const targets = [...document.querySelectorAll<HTMLElement>('main section:not([data-enter]) :is(h2, .section-description, figure, form, ol, .reveal-item)')]
           .filter((el) => !el.closest('[data-enter], [data-release-log], [data-no-reveal], .site-header, nav, dialog') && el.getBoundingClientRect().top > innerHeight * .85);
         const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
           if (!entry.isIntersecting) return;

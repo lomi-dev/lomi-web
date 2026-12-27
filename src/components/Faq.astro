@@ -1,0 +1,34 @@
+---
+import Icon from './Icon';
+import type { Landing } from '../../content/landing-schema';
+interface Props { content: Landing['faq'] }
+const { content } = Astro.props;
+---
+
+<section id="faq" class="section" aria-labelledby="faq-title">
+  <div class="shell faq">
+    <h2 id="faq-title">{content.title}</h2>
+    <div>
+      {content.items.map((item) => <details name="faq">
+        <summary>{item.question}<Icon name="plus" width={20} height={20} /></summary>
+        <p>{item.answer}</p>
+      </details>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { display: grid; grid-template-columns: var(--columns); gap: 32px var(--column-gap); align-items: start; }
+  h2 { position: sticky; top: calc(var(--site-header-height) + 24px); }
+  details { border-bottom: 1px solid var(--line); interpolate-size: allow-keywords; }
+  details:first-child { border-top: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 72px; padding-block: 16px; font-size: 19px; font-weight: 540; letter-spacing: -.015em; line-height: 1.35; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { flex: none; color: var(--color-text-secondary); transition: transform var(--dur-slow) var(--ease-out), color var(--dur) ease-out; }
+  [open] > summary :global(svg) { transform: rotate(45deg); color: var(--color-signal); }
+  details p { max-width: 64ch; padding: 0 44px 26px 0; color: var(--color-text-soft); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+  details::details-content { height: 0; overflow: clip; opacity: 0; transition: height var(--dur-slow) var(--ease-out), opacity var(--dur-slow) ease-out, content-visibility var(--dur-slow) allow-discrete; }
+  details[open]::details-content { height: auto; opacity: 1; }
+  @media (hover: hover) { summary:hover :global(svg) { color: var(--color-ink); } }
+  @media (max-width: 899px) { .faq { grid-template-columns: minmax(0, 1fr); } h2 { position: static; } summary { font-size: 17px; min-height: 64px; } }
+</style>

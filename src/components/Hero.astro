@@ -1,71 +1,77 @@
 ---
-import { Picture } from 'astro:assets';
-import workbench from '../assets/product/workbench.png';
 import type { HeroProps } from './hero/types';
+import AppWindow from './AppWindow.astro';
 import HeroActions from './hero/Actions.astro';
-import GlassBackdrop from './GlassBackdrop.astro';
+import SceneToggle from './SceneToggle.astro';
+import { compatibleClis } from '../data/compatible-clis';
 
 interface Props extends HeroProps {}
 const { content, layout } = Astro.props;
+// The CLIs named in the description carry their icons.
+const names = new RegExp(`(${compatibleClis.map((cli) => cli.name).join('|')})`);
+const description = content.description.split(names).map((text) => ({ text, cli: compatibleClis.find((cli) => cli.name === text) }));
+// A phone is too narrow for two panes side by side, so it gets a window with one agent above the other.
+const windows = [
+  { size: 'wide', scene: 'hero', media: '(min-width: 768px)', summary: 'A Lomi window. Claude Code edits a filter while Codex writes its tests in the pane beside it. Both changes are staged and ready to commit. Two more workspaces keep running in the sidebar.' },
+  { size: 'narrow', scene: 'hero-phone', media: '(max-width: 767px)', summary: 'A Lomi window. Claude Code edits a filter while Codex writes its tests in the pane below it.' },
+];
 ---
 
+{/* One large headline, its actions and the app itself: three workspaces, two agents side by side and their
+    changes in Git. */}
 <section class="hero" data-enter aria-labelledby="hero-title">
-  <GlassBackdrop />
-  <div class="hero-inner shell">
-    <div class="hero-copy">
-      <h1 id="hero-title">{content.title}</h1>
-      <p class="hero-description">{content.description}</p>
-      <HeroActions content={content} layout={layout} class="hero-cta" />
-      <p class="hero-meta">Free and open source</p>
-    </div>
-
-    <figure class="shot">
-      {/* A real capture of Lomi 0.6 (2880x1800), never a drawing of it. */}
-      <Picture src={workbench} formats={['avif', 'webp']} widths={[960, 1440, 2160, 2880]} sizes="(max-width: 1023px) 100vw, 1180px" alt={content.previewAlt} loading="eager" fetchpriority="high" />
-    </figure>
+  <div class="shell copy">
+    <h1 id="hero-title">{content.title}</h1>
+    <p class="hero-description">{description.map(({ text, cli }) => cli
+      ? <span class="cli">{cli.monochrome ? <i style={`mask-image: url(/cli/${cli.id}.svg)`}></i> : <img src={`/cli/${cli.id}.svg`} alt="" width="18" height="18" />}{text}</span>
+      : text)}</p>
+    <HeroActions content={content} layout={layout} class="hero-cta" />
   </div>
+
+  {windows.map(({ size, scene, media, summary }) => <div class:list={['shell stage', size]} data-scene>
+    <p class="sr-only">{summary}</p>
+    <div class="frame"><AppWindow scene={scene} min={.66} preload={media} /></div>
+    <SceneToggle />
+  </div>)}
 </section>
 
 <style>
-  .hero { position: relative; overflow: clip; isolation: isolate; height: 100svh; min-height: 720px; max-height: 1000px; background: var(--color-night-950); color: var(--color-ink); }
+  .hero { padding: calc(var(--site-header-height) + clamp(32px, 5svh, 56px)) 0 clamp(40px, 5vw, 72px); overflow: clip; }
+  .copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(20px, 3.4svh, 32px) 48px; align-items: end; }
+  h1 { grid-column: 1 / -1; font-size: var(--display-size); line-height: .92; }
+  .hero-description { max-width: 860px; color: var(--color-text-body); font-size: clamp(18px, 1.4vw, 20px); line-height: 1.5; text-wrap: balance; }
+  .cli { color: var(--color-ink); white-space: nowrap; }
+  .cli > * { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+  .cli i { background: currentColor; mask: center / contain no-repeat; }
 
+  /* A thin frame around the window, with the brand's Aurora in two of its corners. */
+  .stage { margin-top: clamp(28px, 5svh, 48px); }
+  .narrow { display: none; }
+  .frame { padding: 8px; border: 1px solid #202020; border-radius: 22px; background: radial-gradient(44% 62% at 0% 0%, rgb(114 59 250 / .5), transparent), radial-gradient(36% 52% at 100% 100%, rgb(185 245 0 / .22), transparent), #101010; }
 
-  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(40px, 5vw, 72px); height: 100%; padding-top: var(--site-header-height); }
-  .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
-  .hero h1 { font-size: clamp(48px, min(6.4vw, 12.5svh), 104px); line-height: .94; text-wrap: balance; }
-  .hero-description { max-width: 36ch; margin-top: 28px; color: #c8c8d0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; text-wrap: pretty; }
-  .hero :global(.hero-cta) { margin-top: 36px; }
-  .hero-meta { margin-top: 24px; color: var(--color-text-secondary); font-size: 14px; }
-
-  /* The real app, bleeding off the right edge. */
-  .shot { position: relative; width: 1180px; margin: 0; border-radius: 11px; box-shadow: 0 0 0 1px rgb(247 247 249 / .14), 0 0 0 9px rgb(247 247 249 / .035), 0 50px 140px -30px rgb(0 0 0 / .9), 0 0 120px -20px rgb(114 59 250 / .45); }
-  .shot :global(img) { border-radius: 11px; }
-  /* one pass of light across the window glass on arrival */
-  .shot::after { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .09) 48%, rgb(255 255 255 / .02) 54%, transparent 62%) -120% 0 / 220% 100% no-repeat; pointer-events: none; content: ''; }
+  /* The control stays outside: nothing is laid over the app. */
+  .stage :global(.scene-toggle) { margin: 8px 0 -36px auto; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-copy > * { animation: hero-rise 800ms var(--ease-out) both; }
-    .hero-copy > :nth-child(2) { animation-delay: 80ms; }
-    .hero-copy > :nth-child(3) { animation-delay: 160ms; }
-    .hero-copy > :nth-child(4) { animation-delay: 240ms; }
-    .shot { animation: hero-shot 1300ms var(--ease-out) 250ms both; }
-    .shot::after { animation: hero-sheen 1600ms var(--ease-out) 1100ms both; }
+    .copy > :global(*) { animation: rise 700ms var(--ease-out) backwards; }
+    /* The headline is the page's largest paint: it moves, but never starts invisible. */
+    .copy > h1 { animation-name: settle; }
+    .copy > .hero-description { animation-delay: 60ms; }
+    .copy > :global(.hero-cta) { animation-delay: 110ms; }
+    .stage { animation: rise 900ms var(--ease-out) 160ms backwards; }
   }
-  @keyframes hero-rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } }
-  @keyframes hero-shot { from { opacity: 0; transform: translate(80px, 24px) scale(.97); } }
-  @keyframes hero-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes settle { from { transform: translateY(16px); } }
+  @media (forced-colors: active) { .cli i { background: CanvasText; } }
 
-  @media (max-width: 1023px) {
-    .hero { height: auto; min-height: 0; max-height: none; }
-    .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 56px; padding-top: calc(var(--site-header-height) + 64px); padding-bottom: 0; }
-    .shot { width: 135%; border-radius: 11px 11px 0 0; }
-  }
+  @media (max-width: 899px) { .copy { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 767px) {
-    .hero-inner { gap: 40px; padding-top: calc(var(--site-header-height) + 40px); }
-      .hero h1 { font-size: clamp(44px, 13vw, 60px); }
-    .hero-description { margin-top: 20px; }
-    .hero :global(.hero-cta) { width: 100%; margin-top: 28px; }
-    .hero :global(.hero-cta .button) { flex: 1 1 100%; }
-    .shot { width: 190%; }
+    .hero-description { font-size: 17px; }
+    .frame { padding: 5px; border-radius: 17px; }
+    .wide { display: none; }
+    .narrow { display: block; }
   }
+  @media (max-width: 639px) { .hero :global(.hero-cta .button) { flex: 1; padding-inline: 12px; white-space: nowrap; } }
+  /* Two labels fill the narrowest phones without their icons. */
+  @media (max-width: 379px) { .hero :global(.hero-cta .button svg) { display: none; } }
 </style>

@@ -1,185 +1,117 @@
 ---
-import { Picture } from 'astro:assets';
-import workbench from '../assets/product/workbench.png';
 import type { AgentGuide } from '../data/agent-guides';
+import ResourceLayout from '../layouts/ResourceLayout.astro';
 import Icon from './Icon';
 
 interface Props { guide: AgentGuide }
 const { guide } = Astro.props;
 const sections = [
-  { href: '#before-you-start', label: 'Before you start' },
-  { href: '#macos-linux', label: 'macOS and Linux' },
-  { href: '#windows', label: 'Windows' },
-  { href: '#workflow', label: 'The local workflow' },
-  { href: '#limits', label: 'What to expect' },
-  { href: '#troubleshooting', label: 'Troubleshooting' },
+  { id: 'before-you-start', label: 'Before you start' },
+  { id: 'macos-linux', label: 'macOS and Linux' },
+  { id: 'windows', label: 'Windows' },
+  { id: 'workflow', label: 'The local workflow' },
+  { id: 'limits', label: 'What to expect' },
+  { id: 'troubleshooting', label: 'Troubleshooting' },
 ];
 ---
 
-<article class="agent-guide" aria-labelledby="guide-title">
-  <div class="guide-shell">
-    <nav class="guide-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{guide.title}</span>
-    </nav>
+<ResourceLayout
+  title={guide.seoTitle}
+  description={guide.seoDescription}
+  heading={guide.title}
+  summary={guide.summary}
+  breadcrumbs={[{ name: 'Home', href: '/' }, { name: guide.title, href: `/${guide.slug}/` }]}
+  sections={sections}
+  command={guide.command}
+  secondary={guide.officialDocs}
+>
+  <section id="before-you-start" aria-labelledby="before-title">
+    <h2 id="before-title">Before you start</h2>
+    <p>Set up {guide.providerName} separately, then open the project you want it to work on in Lomi.</p>
+    <ul class="guide-checklist">
+      {guide.prerequisites.map((item) => <li>{item}</li>)}
+    </ul>
+    <p class="guide-resource">Use <a href={guide.officialDocs.href}>{guide.officialDocs.label}<Icon name="diagonal" width={13} height={13} /></a> for current installation, supported-shell and authentication details.</p>
+  </section>
 
-    <header class="guide-opening">
-      <div class="guide-opening-copy">
-        <p class="eyebrow guide-eyebrow">Lomi guide <span aria-hidden="true">/</span> {guide.providerName}</p>
-        <h1 id="guide-title">{guide.title}</h1>
-        <p class="guide-summary">{guide.summary}</p>
-        <div class="guide-actions">
-          <a class="button button-primary guide-download" href="/download/">Download Lomi<Icon name="diagonal" width={15} height={15} /></a>
-          <a class="guide-official" href={guide.officialDocs.href}>{guide.officialDocs.label}<Icon name="diagonal" width={14} height={14} /></a>
-        </div>
-      </div>
-      <figure class="guide-visual">
-        <Picture
-          src={workbench}
-          alt={guide.heroAlt}
-          class="guide-workbench"
-          formats={['avif', 'webp']}
-          widths={[640, 960, 1280, 1600]}
-          sizes="(min-width: 1280px) 560px, (min-width: 768px) 48vw, calc(100vw - 40px)"
-          loading="eager"
-          decoding="async"
-        />
-        <figcaption>Captured in Lomi: a project explorer, code editor and terminal.</figcaption>
-      </figure>
-    </header>
+  <section id="macos-linux" aria-labelledby="local-title">
+    <h2 id="local-title">Launch {guide.providerName} in Lomi on macOS and Linux</h2>
+    <p>{guide.localLaunchNote}</p>
+    <ol class="guide-steps">
+      {guide.localLaunchSteps.map((step) => <li>
+        <div><h3>{step.title}</h3><p>{step.description}</p></div>
+      </li>)}
+    </ol>
+  </section>
 
-    <div class="guide-layout">
-      <nav class="guide-toc" aria-label="On this page">
-        <h2>On this page</h2>
-        <ol>{sections.map((section) => <li><a href={section.href}>{section.label}</a></li>)}</ol>
-      </nav>
+  <section id="windows" aria-labelledby="windows-title">
+    <h2 id="windows-title">On Windows, start it from a terminal</h2>
+    <p>On Windows, Lomi cannot detect or launch agent CLIs from Agents. Install {guide.providerName} using the vendor’s Windows or WSL instructions, then start it from a project terminal.</p>
+    <ol class="guide-steps guide-steps-compact">
+      {guide.windowsSteps.map((step) => <li>
+        <div><h3>{step.title}</h3><p>{step.description}</p></div>
+      </li>)}
+    </ol>
+    <div class="guide-command"><span>Start {guide.providerName} from the project terminal</span><code>{guide.command}</code></div>
+    <p class="guide-platform-note">{guide.windowsNote}</p>
+    <p class="guide-resource">Follow <a href={guide.officialDocs.href}>{guide.officialDocs.label}<Icon name="diagonal" width={13} height={13} /></a> for the current platform requirements and setup path.</p>
+  </section>
 
-      <div class="guide-copy">
-        <section id="before-you-start" aria-labelledby="before-title">
-          <h2 id="before-title">Before you start</h2>
-          <p>Set up {guide.providerName} separately, then open the project you want it to work on in Lomi.</p>
-          <ul class="guide-checklist">
-            {guide.prerequisites.map((item) => <li>{item}</li>)}
-          </ul>
-          <p class="guide-resource">Use <a href={guide.officialDocs.href}>{guide.officialDocs.label}<Icon name="diagonal" width={13} height={13} /></a> for current installation, supported-shell and authentication details.</p>
-        </section>
+  <section id="workflow" aria-labelledby="workflow-title">
+    <h2 id="workflow-title">Keep the coding loop in one workspace</h2>
+    <p>With the CLI running, use other Lomi panes to run and preview your project, then review the diff in Git:</p>
+    <ol class="guide-steps guide-steps-compact">
+      {guide.workflowSteps.map((step) => <li>
+        <div><h3>{step.title}</h3><p>{step.description}</p></div>
+      </li>)}
+    </ol>
+  </section>
 
-        <section id="macos-linux" aria-labelledby="local-title">
-          <h2 id="local-title">Launch {guide.providerName} in Lomi on macOS and Linux</h2>
-          <p>{guide.localLaunchNote}</p>
-          <ol class="guide-steps">
-            {guide.localLaunchSteps.map((step) => <li>
-              <div><h3>{step.title}</h3><p>{step.description}</p></div>
-            </li>)}
-          </ol>
-        </section>
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this workflow includes</h2>
+    <p>Lomi gives the CLI a local workspace with your project files, terminals and browser.</p>
+    <ul class="guide-checklist guide-limits">
+      {guide.limits.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
 
-        <section id="windows" aria-labelledby="windows-title">
-          <h2 id="windows-title">On Windows, start it from a terminal</h2>
-          <p>On Windows, Lomi cannot detect or launch agent CLIs from Agents. Install {guide.providerName} using the vendor’s Windows or WSL instructions, then start it from a project terminal.</p>
-          <ol class="guide-steps guide-steps-compact">
-            {guide.windowsSteps.map((step) => <li>
-              <div><h3>{step.title}</h3><p>{step.description}</p></div>
-            </li>)}
-          </ol>
-          <div class="guide-command"><span>Start {guide.providerName} from the project terminal</span><code>{guide.command}</code></div>
-          <p class="guide-platform-note">{guide.windowsNote}</p>
-          <p class="guide-resource">Follow <a href={guide.officialDocs.href}>{guide.officialDocs.label}<Icon name="diagonal" width={13} height={13} /></a> for the current platform requirements and setup path.</p>
-        </section>
+  <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+    <h2 id="troubleshooting-title">If {guide.providerName} does not start</h2>
+    <ol class="guide-steps guide-steps-compact">
+      <li><div>
+        <h3>Check the shell used by Agents</h3>
+        <p>On macOS and Linux, open a regular terminal with the same local shell selected in Agents. Run <code>command -v {guide.command}</code> to check that the shell can find the CLI. If it cannot, follow the vendor’s installation and shell-path instructions, then use Refresh installed CLI in Lomi.</p>
+      </div></li>
+      <li><div>
+        <h3>Confirm the project directory</h3>
+        <p>Check the terminal’s working directory before asking the agent to edit files. Use <code>pwd</code> on macOS and Linux or <code>Get-Location</code> in PowerShell. If it is the wrong project, open the intended folder in Lomi and start a terminal there.</p>
+      </div></li>
+      <li><div>
+        <h3>Start your development server separately</h3>
+        <p>An agent terminal does not automatically start your app. Run the project’s normal development command in another terminal, wait for its local URL, then open that address in Lomi’s browser. Use the actual port printed by the server.</p>
+      </div></li>
+    </ol>
+    <p>For a two-agent workflow, see <a href="/claude-code-and-codex/">using Claude Code and Codex together</a>, including when to keep edits in separate Git working trees.</p>
+  </section>
 
-        <section id="workflow" aria-labelledby="workflow-title">
-          <h2 id="workflow-title">Keep the coding loop in one workspace</h2>
-          <p>With the CLI running, use other Lomi panes to run and preview your project, then review the diff in Git:</p>
-          <ol class="guide-steps guide-steps-compact">
-            {guide.workflowSteps.map((step) => <li>
-              <div><h3>{step.title}</h3><p>{step.description}</p></div>
-            </li>)}
-          </ol>
-        </section>
-
-        <section id="limits" aria-labelledby="limits-title">
-          <h2 id="limits-title">What this workflow includes</h2>
-          <p>Lomi gives the CLI a local workspace with your project files, terminals and browser.</p>
-          <ul class="guide-checklist guide-limits">
-            {guide.limits.map((item) => <li>{item}</li>)}
-          </ul>
-        </section>
-
-        <section id="troubleshooting" aria-labelledby="troubleshooting-title">
-          <h2 id="troubleshooting-title">If {guide.providerName} does not start</h2>
-          <ol class="guide-steps guide-steps-compact">
-            <li><div>
-              <h3>Check the shell used by Agents</h3>
-              <p>On macOS and Linux, open a regular terminal with the same local shell selected in Agents. Run <code>command -v {guide.command}</code> to check that the shell can find the CLI. If it cannot, follow the vendor’s installation and shell-path instructions, then use Refresh installed CLI in Lomi.</p>
-            </div></li>
-            <li><div>
-              <h3>Confirm the project directory</h3>
-              <p>Check the terminal’s working directory before asking the agent to edit files. Use <code>pwd</code> on macOS and Linux or <code>Get-Location</code> in PowerShell. If it is the wrong project, open the intended folder in Lomi and start a terminal there.</p>
-            </div></li>
-            <li><div>
-              <h3>Start your development server separately</h3>
-              <p>An agent terminal does not automatically start your app. Run the project’s normal development command in another terminal, wait for its local URL, then open that address in Lomi’s browser. Use the actual port printed by the server.</p>
-            </div></li>
-          </ol>
-          <p>For a two-agent workflow, see <a href="/claude-code-and-codex/">using Claude Code and Codex together</a>, including when to keep edits in separate Git working trees.</p>
-        </section>
-
-        <nav class="guide-resources" aria-label="More about Lomi and coding agents">
-          <h2>Continue</h2>
-          <a href={guide.related.href}>{guide.related.label}<Icon name="arrow" width={15} height={15} /></a>
-          <a href="/compare/">Compare coding workspaces<Icon name="arrow" width={15} height={15} /></a>
-          <a href="https://docs.lomi.dev">Read the Lomi documentation<Icon name="diagonal" width={14} height={14} /></a>
-          <a href="https://github.com/lomi-dev/lomi">Browse Lomi on GitHub<Icon name="diagonal" width={14} height={14} /></a>
-          <a href="/download/">Download Lomi<Icon name="arrow" width={15} height={15} /></a>
-        </nav>
-      </div>
-    </div>
-  </div>
-</article>
+  <nav class="guide-resources" aria-label="More about Lomi and coding agents">
+    <h2>Continue</h2>
+    <a href={guide.related.href}>{guide.related.label}<Icon name="arrow" width={15} height={15} /></a>
+    <a href="/compare/">Compare coding workspaces<Icon name="arrow" width={15} height={15} /></a>
+    <a href="https://docs.lomi.dev">Read the Lomi documentation<Icon name="diagonal" width={14} height={14} /></a>
+    <a href="https://github.com/lomi-dev/lomi">Browse Lomi on GitHub<Icon name="diagonal" width={14} height={14} /></a>
+    <a href="/download/">Download Lomi<Icon name="arrow" width={15} height={15} /></a>
+  </nav>
+</ResourceLayout>
 
 <style>
-  .agent-guide { --scroll-surface-color: var(--color-chalk); padding: 0 0 96px; background: var(--color-chalk); color: var(--color-ink); overflow-wrap: anywhere; }
-  .guide-shell { width: min(1200px, calc(100% - 80px)); margin-inline: auto; }
-  .guide-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 112px; color: var(--color-text-secondary); font-size: 13px; line-height: 1.6; }
-  .guide-breadcrumbs a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-  .guide-breadcrumbs a:hover { color: var(--color-ink); text-decoration-color: currentColor; }
-  .guide-breadcrumbs span:last-child { color: var(--color-ink); }
-  .guide-opening { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(44px, 6vw, 88px); padding-top: 36px; }
-  .guide-opening-copy { min-width: 0; }
-  .guide-eyebrow span { color: var(--color-night-500); }
-  .guide-opening h1 { max-width: 12ch; margin: 17px 0 0; font-size: clamp(40px, 5.3vw, 72px); text-wrap: balance; }
-  .guide-summary { max-width: 47ch; margin-top: 22px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.65; text-wrap: pretty; }
-  .guide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; }
-  .guide-official { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; }
-  .guide-official { color: var(--color-violet-300); font-size: 14px; line-height: 1.55; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-  .guide-official:hover { color: var(--color-ink); text-decoration-color: currentColor; }
-  .guide-visual { min-width: 0; margin: 0; }
-  .guide-visual :global(picture) { display: block; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--color-night-850); }
-  .guide-visual :global(img) { display: block; width: 100%; height: auto; }
-  .guide-visual figcaption { margin-top: 12px; color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; }
-
-  .guide-layout { display: grid; grid-template-columns: minmax(180px, 220px) minmax(0, 740px); justify-content: space-between; gap: clamp(48px, 7vw, 100px); margin-top: 84px; }
-  .guide-toc { position: sticky; top: calc(var(--site-header-height) + 30px); align-self: start; padding-top: 16px; border-top: 1px solid var(--line); }
-  .guide-toc h2, .guide-resources h2 { margin: 0; color: var(--color-text-secondary); font-family: var(--font-mono); font-size: 12px; font-weight: 500; font-stretch: 100%; letter-spacing: .04em; line-height: 1.6; text-transform: uppercase; }
-  .guide-toc ol { display: grid; gap: 3px; margin: 16px 0 0; padding: 0; list-style: none; }
-  .guide-toc a { display: block; padding: 8px 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.55; text-underline-offset: 4px; }
-  .guide-toc a { text-decoration: underline; text-decoration-color: transparent; }
-  .guide-toc a:hover { color: var(--color-ink); text-decoration-color: currentColor; }
-  .guide-copy { min-width: 0; }
-  .guide-copy section { scroll-margin-top: calc(var(--site-header-height) + 24px); }
-  .guide-copy section + section { margin-top: 68px; padding-top: 28px; border-top: 1px solid var(--line); }
-  .guide-copy section > h2 { max-width: 22ch; margin: 0; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; text-wrap: balance; }
-  .guide-copy section > p { max-width: 68ch; margin-top: 16px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.65; text-wrap: pretty; }
-  .guide-copy h3 { margin: 0; color: var(--color-ink); font-size: 18px; line-height: 1.35; }
-  .guide-copy .guide-steps p { max-width: 64ch; margin-top: 6px; color: var(--color-text-secondary); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
+  .guide-steps, .guide-checklist, .guide-command { max-width: 53ch; }
+  .guide-steps h3 { margin: 0; color: var(--color-ink); font-size: 18px; line-height: 1.35; }
+  .guide-steps p { max-width: 64ch; margin-top: 6px; color: var(--color-text-secondary); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
   .guide-checklist { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
   .guide-checklist li { position: relative; padding-left: 18px; color: var(--color-text-secondary); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
   .guide-checklist li::before { position: absolute; top: .68em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--color-night-500); content: ''; }
-  .guide-copy .guide-resource { font-size: 15px; }
-  .guide-copy p a { color: var(--color-violet-300); text-decoration: underline; text-underline-offset: 3px; }
-  .guide-copy p a:hover { color: var(--color-ink); }
-  .guide-copy p code { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--color-night-850); color: var(--color-ink); font-size: .85em; overflow-wrap: anywhere; }
+  .guide-resource { font-size: 15px; }
   .guide-resource a { display: inline; color: var(--color-violet-300); text-decoration: underline; text-underline-offset: 3px; }
   .guide-resource a svg { display: inline-block; vertical-align: -2px; margin-left: 3px; }
   .guide-steps { counter-reset: guide-step; display: grid; margin: 26px 0 0; padding: 0; list-style: none; }
@@ -194,48 +126,9 @@ const sections = [
   .guide-platform-note { padding: 16px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--color-paper); }
   .guide-limits { gap: 14px; margin-top: 19px; }
   .guide-resources { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; margin-top: 68px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .guide-resources h2 { grid-column: 1 / -1; margin-bottom: 9px; }
+  .guide-resources h2 { grid-column: 1 / -1; margin-bottom: 9px; font-size: 22px; }
   .guide-resources a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--line); color: var(--color-violet-300); font-size: 15px; line-height: 1.55; }
   .guide-resources a { transition: color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out; }
   .guide-resources a:hover { color: var(--color-ink); border-bottom-color: var(--color-night-600); }
-
-  @media (max-width: 999px) {
-    .guide-shell { width: min(760px, calc(100% - 56px)); }
-    .guide-opening { grid-template-columns: minmax(0, 1fr); gap: 34px; }
-    .guide-opening-copy { max-width: 650px; }
-    .guide-opening h1 { max-width: 14ch; }
-    .guide-visual { max-width: 700px; }
-    .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 62px; }
-    .guide-toc { position: static; padding-top: 13px; }
-    .guide-toc ol { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
-    .guide-toc a { min-height: 40px; }
-    .guide-copy { max-width: 740px; }
-  }
-  @media (max-width: 767px) {
-    .agent-guide { padding-bottom: 62px; }
-    .guide-shell { width: calc(100% - 40px); }
-    .guide-breadcrumbs { padding-top: 100px; font-size: 12px; }
-    .guide-opening { gap: 27px; padding-top: 25px; }
-    .guide-opening h1 { max-width: 13ch; margin-top: 13px; font-size: clamp(36px, 10vw, 48px); }
-    .guide-summary { margin-top: 16px; font-size: 16px; }
-    .guide-actions { gap: 5px 14px; margin-top: 20px; }
-    .guide-download { min-height: 46px; padding-inline: 15px; }
-    .guide-official { min-height: 44px; }
-    .guide-visual figcaption { margin-top: 8px; font-size: 11px; }
-    .guide-layout { gap: 17px; margin-top: 45px; }
-    .guide-toc ol { gap: 0 13px; }
-    .guide-toc a { padding-block: 6px; font-size: 13px; }
-    .guide-copy section + section { margin-top: 45px; padding-top: 22px; }
-    .guide-copy section > h2 { font-size: 28px; }
-    .guide-copy section > p { font-size: 16px; }
-    .guide-checklist { gap: 10px; margin-top: 17px; }
-    .guide-checklist li, .guide-copy .guide-steps p { font-size: 15px; }
-    .guide-steps { margin-top: 18px; }
-    .guide-steps li { grid-template-columns: 23px minmax(0, 1fr); gap: 10px; padding-block: 16px; }
-    .guide-copy h3 { font-size: 17px; }
-    .guide-platform-note { padding: 14px; }
-    .guide-command { padding: 12px; }
-    .guide-resources { grid-template-columns: minmax(0, 1fr); margin-top: 46px; }
-    .guide-resources h2 { grid-column: 1; }
-  }
+  @media (max-width: 639px) { .guide-resources { grid-template-columns: minmax(0, 1fr); } }
 </style>

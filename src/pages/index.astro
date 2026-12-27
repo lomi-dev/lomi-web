@@ -4,10 +4,13 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import FeatureGallery from '../components/FeatureGallery.astro';
 import CliCompatibility from '../components/CliCompatibility.astro';
+import HomeRemote from '../components/HomeRemote.astro';
 import LocalPrinciples from '../components/LocalPrinciples.astro';
 import HomeUpdates from '../components/HomeUpdates.astro';
+import Faq from '../components/Faq.astro';
 import NewsletterSection from '../components/NewsletterSection.astro';
 import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon';
 import { activeLandingLinks } from '../data/navigation';
 import { loadLanding } from '../../content/load-landing';
 import { loadDevlogs } from '../../content/load-devlogs';
@@ -19,7 +22,8 @@ const startsWithHero = publicLayout.find((row) => row.enabled)?.section === 'her
 const sections: (typeof publicLayout[number]['section'] | 'updates')[] = publicLayout.filter((row) => row.enabled).map((row) => row.section);
 const newsletterPosition = sections.indexOf('newsletter');
 sections.splice(newsletterPosition < 0 ? sections.length : newsletterPosition, 0, 'updates');
-const heroSurface = '#0e0e11';
+const download = activeLandingLinks([{ label: hero.primaryLabel, href: hero.primaryHref }], publicLayout)[0];
+const heroSurface = '#000000';
 const footerContent = {
   ...content.footer,
   groups: content.footer.groups
@@ -28,14 +32,14 @@ const footerContent = {
 };
 ---
 
-<Layout website={content} title={content.seo.title} description={content.seo.description} themeColor={startsWithHero ? heroSurface : content.site.theme.paper} edgeColor={heroSurface}>
+<Layout website={content} title={content.seo.title} description={content.seo.description} themeColor={startsWithHero ? heroSurface : content.site.theme.paper}>
   <Header content={content.navigation} site={content.site} layout={publicLayout} />
-  <main id="main" class="home-main" tabindex="-1" data-scroll-surface >
+  <main id="main" class="home-main" tabindex="-1">
     {!publicLayout.some((row) => row.section === 'hero' && row.enabled) && <h1 class="sr-only">{content.seo.title}</h1>}
     {sections.map((section) => section === 'hero' ? <Hero content={hero} layout={publicLayout} />
-      : section === 'features' ? <><FeatureGallery content={features} placeholderLogo={content.site.brand.logo} /><CliCompatibility /><LocalPrinciples content={principles} /></>
-      : section === 'updates' ? <HomeUpdates episodes={episodes} language={content.site.language} watchLabel={content.pages.devlog.watchLabel} placeholderLogo={content.site.brand.logo} />
-      : section === 'newsletter' ? <NewsletterSection content={newsletter} /> : null)}
+      : section === 'features' ? <><FeatureGallery content={features} /><CliCompatibility /><HomeRemote /><LocalPrinciples content={principles} /></>
+      : section === 'updates' ? <><HomeUpdates episodes={episodes} language={content.site.language} watchLabel={content.pages.devlog.watchLabel} placeholderLogo={content.site.brand.logo} /><Faq content={content.faq} /></>
+      : section === 'newsletter' ? <NewsletterSection content={newsletter} large>{download && <a class="button button-primary closing-download" href={download.href}>{download.label}<Icon name="download" width={16} height={16} /></a>}</NewsletterSection> : null)}
   </main>
   <Footer content={footerContent} site={content.site} layout={publicLayout} />
 </Layout>
@@ -47,5 +51,10 @@ const footerContent = {
 
 <style>
   .home-main { overflow-x: clip; }
+  .closing-download { margin-top: 28px; }
+  /* Remote and local storage read as one chapter, releases and questions as another; the end stands alone.
+     A section's own top padding never changes, so links to it land in the same place. */
+  .home-main > :global(:is(#remote, #updates)) { padding-bottom: 0; }
+  .home-main > :global(#newsletter) { margin-top: clamp(24px, 4.4vw, 64px); }
   :global(html:has(.hero)) { overscroll-behavior-y: none; }
 </style>

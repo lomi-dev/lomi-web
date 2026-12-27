@@ -5,27 +5,27 @@ the generated `/remote/install.sh` and `/remote/install.ps1` scripts and their
 release inputs.
 
 `/remote/` presents Lomi Remote as a CLI host installed with one command. The
-hero centres the real installers from `lomi-remote` (`src/data/remote.ts`):
+hero has the title, the installers from `lomi-remote` (`src/data/remote.ts`) as
+one tab per system, and `SharedSession.astro`, one terminal session on two
+screens:
 
 - macOS and Linux: `curl -fsSL https://lomi.dev/remote/install.sh | sh`, with a
-  copy button (clipboard, falling back to selecting the command).
-- Windows: the PowerShell `install.ps1` command is shown without a copy button
-  and marked coming soon, because Windows packages are not published yet.
+  copy button.
+- Windows: marked coming soon, with no command shown, because Windows packages
+  are not published yet.
 
 The commands are code, not CMS fields; the old installer fields stay in the
-schema for existing documents but are not rendered (their URLs were outdated).
-Below the hero, real captures of Lomi on the desktop and of Lomi Mobile show
-one workspace on two screens. An uploaded CMS image replaces the desktop
-capture, and `showScreenshot` hides that section.
+schema for existing documents but are not rendered. Below the hero, a
+[recorded window](hero-scene.md) of the desktop app shows workspaces; an uploaded CMS image
+replaces it and `showScreenshot` hides that section. Three notes on encryption,
+pausing and updates follow.
 
 ## Newsletter
 
-`#remote-newsletter` reuses `NewsletterSignup.astro` and the existing
+`#remote-newsletter` reuses `NewsletterSection.astro` and the existing
 `PUBLIC_NEWSLETTER_ENDPOINT`. It sends only `{ email }`, with credentials
 omitted, and accepts only HTTP 202 with `{ "accepted": true }` as success.
 The page specializes its submit and accepted wording for Remote release news.
-Its optional newsletter note is omitted on this page, including the matching
-input description reference. Other signup instances retain their default note.
 Rate-limit, pending, unavailable, retry and no-JavaScript behavior remain shared.
 
 The form follows the CMS homepage newsletter visibility setting. When that

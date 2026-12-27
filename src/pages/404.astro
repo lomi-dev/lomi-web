@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { loadLanding } from '../../content/load-landing';
+import { site } from '../data/site';
+
+const content = await loadLanding(import.meta.env.CMS_URL);
+const footer = {
+  ...content.footer,
+  groups: content.footer.groups.map((group) => ({ ...group, links: group.links.map((link) => ({ ...link, href: link.href.replace(/^#/, '/#') })) })),
+};
+---
+
+<Layout title="Page not found | Lomi" description="This page does not exist on lomi.dev." website={content} robots="noindex" themeColor="#000000">
+  <Header content={content.navigation} site={content.site} layout={content.layout} theme="dark" />
+  <main id="main" tabindex="-1">
+    <div class="shell missing">
+      <h1>Page not found.</h1>
+      <p class="section-description">It may have moved, or the address has a typo.</p>
+      <div class="actions">
+        <a class="button button-primary" href="/">Go to the homepage</a>
+        <a class="button button-secondary" href={site.download}>Download Lomi</a>
+      </div>
+    </div>
+  </main>
+  <Footer content={footer} site={content.site} layout={content.layout} />
+</Layout>
+
+<style>
+  .missing { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 72svh; padding-block: calc(var(--site-header-height) + 48px) 48px; }
+  h1 { font-size: clamp(44px, 7vw, 96px); }
+  .section-description { margin-top: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+</style>

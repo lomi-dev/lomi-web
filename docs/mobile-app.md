@@ -4,18 +4,13 @@ The `/mobile-app/` page describes Lomi Mobile as an in-development companion
 for Lomi Remote, with iOS and Android as target platforms. It does not link to
 store listings or imply that public distribution is available.
 
-The preview uses three overlapping phone mockups inspired by the supplied
-[SolaceUI reference](https://21st.dev/@solaceui/components/phone-mockups-1).
-The frames are native Astro/CSS, with no embedded third-party demo, carousel
-dependency or automatic motion. Hover movement runs only for a fine pointer
-when reduced motion is off. Camera cutouts sit in their own inset above the UI.
+The preview is an iPhone frame drawn in CSS (`IPhone.astro`, no Apple artwork) holding
+`src/assets/product/mobile-app/workspace-home-dark.png`. Its entrance animation
+is skipped with reduced motion. Below it, `SharedSession.astro` sits beside a
+short list of capabilities.
 
-The light and dark previews are copied unchanged from the mobile-app
-repository's `artifacts/ui-refresh-20261024/home-light.png` and `home-dark.png`.
-They are browser captures of the real `WorkspaceHome` component using fictional
-workspace and task data, not device or simulator screenshots. The central
-preview has descriptive alt text; repeated side devices are decorative. The
-caption identifies the development preview.
+The screen is an unchanged simulator screenshot of the real app with fictional
+workspaces, taken together with [the shared session](hero-scene.md).
 
 The page copy is static in `src/data/mobile-app.ts`, following the site's
 existing guide-page pattern. It is intentionally independent of CMS page

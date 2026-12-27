@@ -9,7 +9,6 @@ export interface AgentGuide {
   seoTitle: string;
   seoDescription: string;
   summary: string;
-  heroAlt: string;
   providerName: string;
   command: string;
   officialDocs: { href: string; label: string };
@@ -30,7 +29,6 @@ export const agentGuides: Record<AgentGuide['slug'], AgentGuide> = {
     seoTitle: 'Use Claude Code in Lomi | Lomi',
     seoDescription: 'Run Claude Code from Lomi, preview your project locally and review changes in Git. Setup notes for macOS, Linux and Windows.',
     summary: 'Run Claude Code alongside your project, local app preview and Git changes.',
-    heroAlt: 'Lomi workspace showing a project explorer, code editor and running terminal.',
     providerName: 'Claude Code',
     command: 'claude',
     officialDocs: {
@@ -74,7 +72,6 @@ export const agentGuides: Record<AgentGuide['slug'], AgentGuide> = {
     seoTitle: 'Use Codex CLI in Lomi | Lomi',
     seoDescription: 'Run Codex CLI in Lomi, preview your project locally and review changes in Git. Setup notes for macOS, Linux and Windows.',
     summary: 'Run Codex CLI alongside your project, local app preview and Git changes.',
-    heroAlt: 'Lomi workspace showing a project explorer, code editor and running terminal.',
     providerName: 'Codex CLI',
     command: 'codex',
     officialDocs: {

@@ -16,8 +16,7 @@ with Lomi so they are available without network requests at runtime.
 | `hermes.svg` | `thesvg:nousresearch-hermes` | [thesvg/nousresearch-hermes](https://icon-sets.iconify.design/thesvg/nousresearch-hermes/) | [SVG](https://api.iconify.design/thesvg/nousresearch-hermes.svg) |
 | `kilo.svg` | `logos:kilo` | [logos/kilo](https://icon-sets.iconify.design/logos/kilo/) | [SVG](https://api.iconify.design/logos/kilo.svg) |
 | `kimi.svg` | `simple-icons:kimi` | [simple-icons/kimi](https://icon-sets.iconify.design/simple-icons/kimi/) | [SVG](https://api.iconify.design/simple-icons/kimi.svg) |
-| `kiro.svg` | `thesvg-color:kiro` | [thesvg-color/kiro](https://icon-sets.iconify.design/thesvg-color/kiro/) | [SVG](https://api.iconify.design/thesvg-color/kiro.svg) |
-| `more.svg` | `tabler:plus` | [tabler/plus](https://icon-sets.iconify.design/tabler/plus/) | [SVG](https://api.iconify.design/tabler/plus.svg) |
+| `kiro.svg` | `logos:kiro` | [logos/kiro](https://icon-sets.iconify.design/logos/kiro/) | [SVG](https://api.iconify.design/logos/kiro.svg) |
 | `openclaw.svg` | `thesvg-color:openclaw` | [thesvg-color/openclaw](https://icon-sets.iconify.design/thesvg-color/openclaw/) | [SVG](https://api.iconify.design/thesvg-color/openclaw.svg) |
 | `opencode.svg` | `simple-icons:opencode` | [simple-icons/opencode](https://icon-sets.iconify.design/simple-icons/opencode/) | [SVG](https://api.iconify.design/simple-icons/opencode.svg) |
 | `qwen.svg` | `logos:qwen-icon` | [logos/qwen-icon](https://icon-sets.iconify.design/logos/qwen-icon/) | [SVG](https://api.iconify.design/logos/qwen-icon.svg) |
@@ -28,6 +27,5 @@ with Lomi so they are available without network requests at runtime.
 - `logos`: SVG Logos by Gil Barbara, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), as recorded in [Iconify collection metadata](https://api.iconify.design/collections?prefix=logos).
 - `simple-icons`: Simple Icons contributors, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), as recorded in [Iconify collection metadata](https://api.iconify.design/collections?prefix=simple-icons).
 - `thesvg` and `thesvg-color`: theSVG, MIT. The complete notice is in [LICENSE-thesvg-MIT.txt](LICENSE-thesvg-MIT.txt).
-- `tabler`: Tabler Icons, MIT. The complete notice is in [LICENSE-tabler-MIT.txt](LICENSE-tabler-MIT.txt).
 
 Brand names and marks remain the property of their respective owners.

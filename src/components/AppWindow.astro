@@ -1,0 +1,55 @@
+---
+// The real Lomi window: markup, styles and changes recorded from the app by scripts/app-window/record.mjs.
+// The server sends the finished state; inside a [data-scene] root, scene.ts plays the recording.
+import '../app-window/app.css';
+import lights from '../app-window/traffic-lights.png?url';
+
+interface Props {
+  scene: string;
+  /** The smallest scale; a narrower page shows the window's left part. */
+  min?: number;
+  /** Also keep inside the parent's height. */
+  contain?: boolean;
+  /** Preloads the recording on screens that match this media query. */
+  preload?: string;
+}
+const { scene, min = 0, contain = false, preload } = Astro.props;
+const file = (extension: string) => `../app-window/${scene}.${extension}`;
+const html = import.meta.glob<string>('../app-window/*.html', { query: '?raw', import: 'default', eager: true })[file('html')];
+const src = import.meta.glob<string>('../app-window/*.json', { query: '?url', import: 'default', eager: true })[file('json')];
+const width = import.meta.glob<number>('../app-window/*.json', { import: 'width', eager: true })[file('json')];
+const height = import.meta.glob<number>('../app-window/*.json', { import: 'height', eager: true })[file('json')];
+---
+
+<div class:list={['app-window', { contain }]} aria-hidden="true" inert>
+  {/* Before first paint, so the finished scene never flashes. */}
+  <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.closest('[data-scene]')?.setAttribute('data-scene-ready', '');</script>
+  {preload && <link rel="preload" href={src} as="fetch" crossorigin="anonymous" media={preload} />}
+  <div class="box" style={`--w: ${width}; --h: ${height}; --min: ${min}`}>
+    <div class="native">
+      <div class="view" data-recording-src={src} style="--app-w: calc(var(--w) * .01px); --app-h: calc(var(--h) * .01px)" set:html={html} />
+      <img src={lights} alt="" width="60" height="14" />
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initScene } from './scene';
+  document.querySelectorAll<HTMLElement>('[data-scene]').forEach(initScene);
+</script>
+
+<style>
+  .app-window { container-type: inline-size; width: 100%; }
+  .app-window.contain { container-type: size; height: 100%; }
+  /* tan(atan2()) divides two lengths, which gives the scale without script. */
+  .box { --k: max(var(--min), tan(atan2(100cqw, calc(var(--w) * 1px)))); position: relative; isolation: isolate; width: min(100cqw, calc(var(--w) * 1px * var(--k))); height: calc(var(--h) * 1px * var(--k)); overflow: hidden; border-radius: calc(16px * var(--k)); background: #000; }
+  .contain .box { --k: max(var(--min), min(tan(atan2(100cqw, calc(var(--w) * 1px))), tan(atan2(100cqh, calc(var(--h) * 1px))))); margin-left: auto; }
+  /* The hairline macOS draws around a dark window. */
+  .box::after { position: absolute; inset: 0; z-index: 1; border: 1px solid #2a2a2a; border-radius: inherit; content: ''; pointer-events: none; }
+  .native { position: relative; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform: scale(var(--k)); transform-origin: 0 0; }
+  .view, .view > :global(.lomi-app) { width: 100%; height: 100%; }
+  .native img { position: absolute; top: 15px; left: 14px; width: 60px; max-width: none; height: 14px; }
+  :global([data-scene-ready]:not([data-scene-playing])) .view { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .view { transition: opacity 240ms ease-out; } }
+  @media (prefers-reduced-motion: reduce) { .view, .view :global(*) { animation: none !important; } }
+</style>

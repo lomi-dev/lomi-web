@@ -2,7 +2,7 @@
 export const editorDefaults = {
   site: {
     brand: { name: 'Lomi', logo: null, logoAlt: 'Lomi home', favicon: null, socialImage: null },
-    theme: { accent: '#b9f500', accentHover: '#c4ff14', accentPressed: '#94c400', ink: '#f7f7f9', background: '#0e0e11', paper: '#18181c', muted: '#9696a2', line: '#27272d', focus: '#ae8dff', dark: '#18181c', darkText: '#f7f7f9' },
+    theme: { accent: '#b9f500', accentHover: '#c4ff14', accentPressed: '#94c400', ink: '#f5f5f5', background: '#000000', paper: '#0c0c0c', muted: '#8f8f8f', line: '#1e1e1e', focus: '#ae8dff', dark: '#000000', darkText: '#f5f5f5' },
     githubUrl: 'https://github.com/lomi-dev/lomi', docsUrl: 'https://docs.lomi.dev', language: 'en', skipLabel: 'Skip to content',
     cookie: {
       title: 'Cookie settings', closeLabel: 'Close cookie settings', introduction: 'We remember your choice on this device. YouTube videos only load with your permission. Read our', informationLabel: 'cookie information', informationHref: '/cookies/', introductionSuffix: '.', customizeLabel: 'Customize', acceptLabel: 'Accept all', rejectLabel: 'Reject optional', necessaryLabel: 'Necessary', alwaysOnLabel: 'Always on', necessaryDescription: 'Remembers your privacy choice on this device. Always on.', mediaLabel: 'External media', mediaDescription: 'Allows embedded YouTube videos to connect your browser to YouTube.', retention: 'Your choice lasts 180 days. You can change it anytime in Cookie settings.', saveLabel: 'Save preferences', dismissLabel: 'Dismiss privacy notice', storageError: 'Your choice applies to this visit. Your browser couldn’t save it for next time.',
