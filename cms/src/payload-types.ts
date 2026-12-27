@@ -714,7 +714,7 @@ export interface Landing {
   features: {
     eyebrow?: string | null;
     title: string;
-    description: string;
+    description?: string | null;
     accent: string;
     items: {
       /**

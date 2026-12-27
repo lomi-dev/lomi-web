@@ -117,14 +117,14 @@ function websiteFields(legacy: Field[]): Field[] {
     if (copy.fields) copy.fields = copy.fields.map(optional)
     return copy as Field
   }
-  for (const [name, obsolete] of Object.entries({ hero: ['eyebrow', 'note', 'previewCaption'], features: ['eyebrow'], roadmap: ['eyebrow'], newsletter: ['eyebrow'], footer: ['tagline', 'colophon'] })) {
+  for (const [name, obsolete] of Object.entries({ hero: ['eyebrow', 'note', 'previewCaption'], features: ['eyebrow', 'description'], roadmap: ['eyebrow'], newsletter: ['eyebrow'], footer: ['tagline', 'colophon'] })) {
     const original = find(name)
     original.fields = original.fields.map((field) => 'name' in field && obsolete.includes(field.name) ? { ...optional(field), admin: { hidden: true } } as Field : field)
   }
   const feature = merge('features') as Extract<Field, { type: 'group' }>
   feature.fields = feature.fields.map((field) => 'name' in field && field.name === 'items' && field.type === 'array'
     ? { ...field, admin: { ...field.admin, initCollapsed: true }, fields: [...field.fields, ...fieldsFromDefaults({ image: null, video: null, alt: '' }, 'features.items[]')] } : field)
-  const retired = ['workflow', 'principles', 'faq', 'download'].map((name) => ({ ...optional(find(name)), admin: { hidden: true } } as Field))
+  const retired = ['workflow', 'download'].map((name) => ({ ...optional(find(name)), admin: { hidden: true } } as Field))
   retired.push({ ...optional(merge('roadmap')), admin: { hidden: true } } as Field)
   const collapse = (label: string, field: Field): Field => ({
     type: 'collapsible', label, admin: { initCollapsed: true }, fields: [{ ...field, label: false } as Field],
@@ -136,7 +136,7 @@ function websiteFields(legacy: Field[]): Field[] {
     { label: 'Navigation', fields: [merge('navigation')] },
     { label: 'Footer', fields: [merge('footer')] },
     { label: 'Site settings', fields: [find('seo'), merge('site')] },
-    { label: 'Homepage', fields: [collapse('Hero', merge('hero')), collapse('Features', feature), collapse('Newsletter', merge('newsletter')), collapse('Section order and visibility', fieldsFromDefaults({ layout: editorDefaults.layout })[0])] },
+    { label: 'Homepage', fields: [collapse('Hero', merge('hero')), collapse('Features', feature), collapse('On your computer', optional(find('principles'))), collapse('FAQ', optional(find('faq'))), collapse('Newsletter', merge('newsletter')), collapse('Section order and visibility', fieldsFromDefaults({ layout: editorDefaults.layout })[0])] },
     { label: 'Page content', fields: [group('pages', pages)] },
   ] }, ...retired]
 }
