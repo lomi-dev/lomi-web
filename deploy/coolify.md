@@ -135,6 +135,10 @@ Interrupted in-flight jobs are reclaimed on the next CMS start, before the
 scheduler starts. Recovery may repeat an accepted rebuild request after a crash;
 the task carries no content changes and rebuilding current published data is safe.
 
+A push that carries a CMS content migration deploys both applications at once, and
+the website can finish building before the CMS has migrated. The migration queues
+the same rebuild; without these variables, redeploy the website once the CMS is up.
+
 Without these two variables, publishing remains available and the website must
 be rebuilt manually in Coolify. Never add the rebuild token to browser code,
 public environment variables, URLs containing credentials, or Git.

@@ -8,6 +8,7 @@ import * as migration_20261023_142209 from './20261023_142209';
 import * as migration_20261122_020000_brand_redesign_content from './20261122_020000_brand_redesign_content';
 import * as migration_20261122_190000_ai_chat_feature from './20261122_190000_ai_chat_feature';
 import * as migration_20261227_150000_pane_redesign_hero from './20261227_150000_pane_redesign_hero';
+import * as migration_20261227_230000_faq_without_roadmap from './20261227_230000_faq_without_roadmap';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261227_150000_pane_redesign_hero.up,
     down: migration_20261227_150000_pane_redesign_hero.down,
     name: '20261227_150000_pane_redesign_hero',
+  },
+  {
+    up: migration_20261227_230000_faq_without_roadmap.up,
+    down: migration_20261227_230000_faq_without_roadmap.down,
+    name: '20261227_230000_faq_without_roadmap',
   },
 ];
