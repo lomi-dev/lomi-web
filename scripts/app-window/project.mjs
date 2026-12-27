@@ -1,4 +1,5 @@
 // The demo project shown in every recording.
+import { createHash } from 'node:crypto';
 export const root = '/Users/alex/Projects/release-workspace';
 const filter = `import { byTitle, matches, type Task } from "./tasks";
 
@@ -59,6 +60,13 @@ export const diffs = {
  }
 `,
 };
+
+const hour = 3_600_000;
+const commits = [['Sort tasks by title', 2], ['Add the review queue', 5], ['Keep filters when tabs change', 26], ['Serve the dashboard locally', 29], ['Match titles without case', 51], ['Add task fixtures', 74], ['Set up the release workspace', 98]]
+  .map(([subject, hours]) => ({ subject, id: createHash('sha1').update(subject).digest('hex'), hours }))
+  .map(({ subject, id, hours }) => ({ id, shortId: id.slice(0, 7), subject, authorName: 'Alex Morgan', authoredAt: new Date(Date.now() - hours * hour).toISOString() }));
+/** The repository as the app's Git commands report it. */
+export const git = (changes = []) => ({ branch: 'main', upstream: 'origin/main', ahead: 0, behind: 0, detached: false, operation: null, changes, commits });
 
 export const terminal = (id, cwd = root) => ({ type: 'terminal', id, cwd });
 export const split = (id, axis, ratio, first, second) => ({ type: 'split', id, axis, ratio, first, second });

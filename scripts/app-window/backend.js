@@ -9,7 +9,7 @@
   const send = (channel, message) => { const index = indexes.get(channel.id) ?? 0; indexes.set(channel.id, index + 1); callbacks.get(channel.id)?.({ index, message }); };
   const encoder = new TextEncoder();
   const demo = window.demo = {
-    root, contexts: {}, git: { branch: 'main', changes: [] }, files: {}, diffs: {}, usage: [], threads: {}, missing: new Set(),
+    root, contexts: {}, git: null, files: {}, diffs: {}, usage: [], threads: {}, missing: new Set(),
     session: null, starts: [], sizes: {},
     write(pane, text) { const terminal = terminals.get(pane); if (terminal) send(terminal.output, encoder.encode(text).buffer); else queued.set(pane, (queued.get(pane) ?? '') + text); },
     /** Another device sized the shared terminal. */
@@ -42,15 +42,24 @@
     inspect_cli_integrations: ({ process }) => ({ cli: process.cli, features: [], issue: null }),
     external_files_pending: () => [],
     save_editor_file: () => '2',
-    git_commit: () => { demo.git.changes = demo.git.changes.filter((change) => change.index === ' '); return null; },
-    agent_control_startup_state: () => null, update_environment: () => null, check_app_update: () => null, local_device_name: () => null,
+    git_commit: ({ message }) => {
+      demo.git.changes = demo.git.changes.filter((change) => change.index === ' '); demo.git.ahead++;
+      demo.git.commits.unshift({ ...demo.git.commits[0], id: '8f3c1e9'.padEnd(40, '0'), shortId: '8f3c1e9', subject: message, authoredAt: new Date().toISOString() });
+      return null;
+    },
+    agent_control_startup_state: () => null, update_environment: () => null, check_app_update: () => null, local_device_name: () => 'macbook-pro',
     check_cli_updates: () => [],
     installed_agent_clis: () => [],
-    git_repositories: () => ({ repositories: [{ root, ...demo.git }], errors: [], limited: false }),
+    git_repositories: () => { const { commits, ...status } = demo.git; return { repositories: [{ root, ...status }], errors: [], limited: false }; },
+    git_overview: () => {
+      const { commits, ahead, branch, upstream } = demo.git;
+      const at = (name, commit, more) => ({ name, id: commit.id, subject: commit.subject, committedAt: commit.authoredAt, upstream: null, gone: false, ahead: 0, behind: 0, current: false, ...more });
+      return { head: commits[0].id, headMessage: commits[0].subject, headParents: [commits[1].id], branches: [at(branch, commits[0], { upstream, ahead, current: true })], remoteBranches: [at(upstream, commits[ahead])], tags: [], stashes: [], remotes: [{ name: 'origin', url: 'git@example.com:release-workspace.git' }], limited: false };
+    },
     git_stage: ({ paths, staged, stage }) => { for (const change of demo.git.changes) if (!paths || paths.includes(change.path)) (staged ?? stage ?? true) ? (change.index = change.worktree, change.worktree = ' ') : (change.worktree = change.index, change.index = ' '); return null; },
     git_remotes: () => ['origin'],
     git_diff: ({ path }) => ({ patch: demo.diffs[path] ?? '', truncated: false, notice: null }),
-    git_history: () => ({ commits: [], tips: [], hasMore: false }),
+    git_history: () => ({ commits: demo.git.commits, tips: [demo.git.commits[0].id], hasMore: false }),
     list_directory: ({ relative }) => {
       const base = relative && relative !== '.' ? `${relative}/` : ''; const seen = new Map();
       for (const file of Object.keys(demo.files)) if (file.startsWith(base)) { const [name, ...rest] = file.slice(base.length).split('/'); seen.set(name, rest.length > 0 || seen.get(name) || false); }

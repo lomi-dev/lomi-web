@@ -36,7 +36,7 @@ async function missing() {
 }
 
 /** Typed in the app window at the very end of the hero's recording. */
-const commitMessage = (page) => page.locator('.hero .app-window textarea[placeholder="Enter commit message"]').inputValue();
+const commitMessage = (page) => page.locator('.hero .app-window textarea[placeholder="Describe what you changed"]').inputValue();
 
 async function hero() {
   const page = await open({}, '/');
@@ -98,7 +98,7 @@ async function features() {
   const page = await open({}, '/#features');
   await page.locator('[data-pick="4"]').click();
   await page.locator('[data-stage][data-step="git"]').waitFor();
-  await page.locator('[data-stage]').getByText('Working tree clean').waitFor({ timeout: 20_000 }); // the recording commits the staged file
+  await page.locator('[data-stage]').getByText('Push 1 commit').waitFor({ timeout: 20_000 }); // the recording commits the staged file
 }
 
 async function footer() {

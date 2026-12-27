@@ -1,5 +1,5 @@
 // What happens in each recorded window. Times are milliseconds of the scene as the site plays it.
-import { diffs, file, files, page, root, session, split, tab, terminal, workspace } from './project.mjs';
+import { diffs, file, files, git, page, root, session, split, tab, terminal, workspace } from './project.mjs';
 import { draw, phoneGrid, steps } from './remote-session.mjs';
 import { blue, claude, codex, dim, green, prompt } from './tui.mjs';
 
@@ -8,6 +8,11 @@ const usage = [
   { cli: 'codex', windows: [{ label: '5h', remainingPercent: 82, used: null, limit: null, unit: null, resetsAt: null }] },
 ];
 const running = (cli, pid) => ({ cwd: null, foregroundProgram: cli, titleCli: { cli, pid } });
+const server = { cwd: null, foregroundProgram: 'npm run dev', titleCli: null };
+/** The dev server keeps running in its pane; the app names it on the tab once it has run for a while. */
+const serve = async (stage) => { await stage.demo((context) => { window.demo.contexts = { ...window.demo.contexts, server: context }; }, server); await stage.wait(2600); };
+const npm = (script, command) => `\r\n\r\n> release-workspace@1.0.0 ${script}\r\n> ${command}\r\n\r\n`;
+const request = (path) => `${dim('GET')} ${path} ${green('200')}\r\n`;
 const change = (path, staged = false) => ({ path, originalPath: null, index: staged ? 'M' : ' ', worktree: staged ? ' ' : 'M' });
 const title = (text) => `\x1b]0;${text}\x07`;
 const turn = (state) => `\x1b]7501;app=codex:state=${state}\x07`;
@@ -21,6 +26,8 @@ async function type(stage, from, text, draw, step = 52) {
 const focusTerminal = (stage, index) => stage.demo((at) => document.querySelectorAll('.xterm-helper-textarea')[at].focus(), index);
 /** A keyboard-style click, which opens an Explorer entry at once. */
 const openEntry = (stage, name) => stage.demo((text) => [...document.querySelectorAll('.tree-entry')].find((entry) => entry.textContent === text).click(), name);
+/** Ticks a checkbox of the Git panel: 0 is the first group, 1 its first file. */
+const tick = (stage, index) => stage.demo((at) => document.querySelectorAll('.git-stage-toggle input')[at].click(), index);
 const refreshGit = (stage, changes) => stage.demo((next) => { window.demo.git.changes = next; window.dispatchEvent(new Event('focus')); }, changes);
 
 const filterFile = 'src/filterTasks.ts', testFile = 'tests/filterTasks.test.mjs';
@@ -33,7 +40,7 @@ async function run(stage, pane, from, command, step = 62) {
   for (const character of command) { await stage.write(pane, character); await stage.at(time += step, 40); }
   return time + 200;
 }
-const base = { files, diffs, git: { branch: 'main', changes: [] }, usage: [], contexts: {} };
+const base = { files, diffs, git: git(), usage: [], contexts: {} };
 const gallery = { width: 960, height: 620 };
 
 /** Claude Code edits a filter while Codex writes its tests: the work both hero windows show. */
@@ -82,7 +89,7 @@ export const scenes = {
         workspace('w2', 'Release notes', [tab('t2', '', terminal('notes')), file('f2', 'README.md')]),
         workspace('w3', 'Issue triage', [tab('t3', '', terminal('triage')), tab('t4', '', terminal('server'))]),
       ], { left: 'workspaces', right: 'git', width: 228, rightWidth: 256 }),
-      starts: ['claude', 'codex', 'notes', 'triage', 'server'], files, diffs, usage, git: { branch: 'main', changes: [] },
+      starts: ['claude', 'codex', 'notes', 'triage', 'server'], files, diffs, usage, git: git(),
       contexts: { claude: running('claude', 101), codex: running('codex', 102), notes: running('claude', 103), triage: running('codex', 104) },
     },
     async prepare(stage) {
@@ -95,8 +102,8 @@ export const scenes = {
     },
     async play(stage) {
       await agents.play.call(this, stage);
-      await stage.click('button:text-is("Stage all")'); await refreshGit(stage, [change(filterFile, true), change(testFile, true)]); await stage.at(9000, 400);
-      const message = 'Filter tasks by status', field = stage.page.getByPlaceholder('Enter commit message');
+      await tick(stage, 0); await refreshGit(stage, [change(filterFile, true), change(testFile, true)]); await stage.at(9000, 400);
+      const message = 'Filter tasks by status', field = stage.page.getByPlaceholder('Describe what you changed');
       await field.focus();
       let time = 9300;
       for (let count = 2; count < message.length + 2; count += 2) { await field.fill(message.slice(0, count)); await stage.at(time += 52, 40); }
@@ -110,14 +117,16 @@ export const scenes = {
     async prepare(stage) { await stage.write('server', prompt('release-workspace')); await focusTerminal(stage, 0); },
     async play(stage) {
       let time = await run(stage, 'server', 400, 'npm run dev');
-      await stage.write('server', `\r\n\r\n${dim('> node scripts/serve.mjs')}\r\n`); await stage.at(time += 260);
-      await stage.write('server', `\r\n${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n`); await stage.at(time += 500);
+      await stage.write('server', npm('dev', 'node scripts/serve.mjs')); await stage.at(time += 260);
+      await stage.write('server', `${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n\r\n`); await stage.at(time += 500);
       await stage.page.keyboard.press('Meta+d'); await stage.wait(700); await stage.write('tests', prompt('release-workspace')); await focusTerminal(stage, 1); await stage.at(time += 700, 200);
-      time = await run(stage, 'tests', time + 400, 'npm test');
-      await stage.write('tests', `\r\n\r\n${dim('> node --test')}\r\n\r\n`); await stage.at(time += 300);
-      for (const name of ['returns every task for an empty query', 'matches titles without case', 'filters by status', 'sorts tasks by title']) { await stage.write('tests', `${green('✔')} ${name}\r\n`); await stage.at(time += 260, 60); }
-      await stage.write('tests', `\r\n${dim('tests')} 4  ${dim('pass')} ${green('4')}  ${dim('fail')} 0\r\n\r\n${prompt('release-workspace')}`); await stage.at(time += 360);
-      await stage.write('server', `${dim('GET')} / ${green('200')}\r\n`); await stage.at(time += 500);
+      await serve(stage); await stage.at(time += 300);
+      time = await run(stage, 'tests', time + 200, 'npm test');
+      await stage.write('tests', npm('test', 'node --test')); await stage.at(time += 300);
+      // What Node's test runner prints.
+      for (const [name, ms] of [['returns every task for an empty query', '0.52'], ['matches titles without case', '0.04'], ['filters by status', '0.03'], ['sorts tasks by title', '0.04']]) { await stage.write('tests', `${green(`✔ ${name}`)} ${dim(`(${ms}ms)`)}\r\n`); await stage.at(time += 260, 60); }
+      await stage.write('tests', `${['tests 4', 'suites 0', 'pass 4', 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0', 'duration_ms 74.67'].map((line) => blue(`ℹ ${line}`)).join('\r\n')}\r\n${prompt('release-workspace')}`); await stage.at(time += 360);
+      for (const path of ['/', '/app.mjs', '/api/tasks']) { await stage.write('server', request(path)); await stage.at(time += 260); }
     },
   },
 
@@ -129,10 +138,10 @@ export const scenes = {
         workspace('w2', 'Feature preview', [tab('t2', '', terminal('claude')), file('f2', filterFile)]),
         workspace('w3', 'Review', [tab('t3', '', terminal('codex'))]),
       ], { left: 'workspaces' }), starts: ['server', 'tests', 'claude', 'codex'],
-      contexts: { claude: running('claude', 101), codex: running('codex', 102) },
+      contexts: { server: { ...server, foregroundProgram: 'npm start' }, claude: running('claude', 101), codex: running('codex', 102) },
     },
     async prepare(stage) {
-      await stage.write('server', `${prompt('release-workspace', 'npm start')}\r\n\r\n${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n`);
+      await stage.write('server', `${prompt('release-workspace', 'npm start')}${npm('start', 'node scripts/serve.mjs')}${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n`);
       await stage.write('tests', `${prompt('release-workspace', 'npm test')}\r\n\r\n${green('✔')} 4 tests passed\r\n\r\n${prompt('release-workspace')}`);
       // The other workspaces start their terminals on the first visit.
       const row = this.row = (name) => `.workspace-list-item[aria-label^="${name}"]`;
@@ -180,29 +189,31 @@ export const scenes = {
     async prepare(stage) { await stage.write('server', prompt('release-workspace')); await focusTerminal(stage, 0); },
     async play(stage) {
       let time = await run(stage, 'server', 400, 'npm run dev');
-      await stage.write('server', `\r\n\r\n${dim('> node scripts/serve.mjs')}\r\n\r\n${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n\r\n`); await stage.at(time += 500);
-      await stage.demo((markup) => { window.demo.page = markup; }, page); await stage.write('server', `${dim('GET')} / ${green('200')}\r\n`); await stage.at(time += 600);
-      for (const file of ['/app.mjs', '/api/tasks']) { await stage.write('server', `${dim('GET')} ${file} ${green('200')}\r\n`); await stage.at(time += 260); }
+      await stage.write('server', `${npm('dev', 'node scripts/serve.mjs')}${green('✔')} Ready in 214 ms\r\n  Local  ${blue('http://127.0.0.1:57107/')}\r\n\r\n`); await stage.at(time += 500);
+      await stage.demo((markup) => { window.demo.page = markup; }, page); await stage.write('server', request('/')); await stage.at(time += 600);
+      for (const path of ['/app.mjs', '/api/tasks']) { await stage.write('server', request(path)); await stage.at(time += 260); }
+      await serve(stage); await stage.at(time += 300);
     },
   },
 
   git: {
     ...gallery,
-    state: { ...base, git: { branch: 'main', changes: [change(filterFile), change(testFile)] }, session: session([workspace('w', 'Release', [{ type: 'diff', id: 'd1', title: 'filterTasks.ts', root, relative: filterFile, staged: false }, tab('t1', '', terminal('server'))])], { right: 'git' }) },
+    state: { ...base, git: git([change(filterFile), change(testFile)]), session: session([workspace('w', 'Release', [{ type: 'diff', id: 'd1', title: 'filterTasks.ts', root, relative: filterFile, staged: false }, tab('t1', '', terminal('server'))])], { right: 'git' }) },
     async play(stage) {
-      await stage.demo(() => document.querySelectorAll('.git-stage-toggle input')[1].click()); await refreshGit(stage, [change(filterFile, true), change(testFile)]); await stage.at(1000, 400);
-      await stage.click('button:text-is("Stage all")'); await refreshGit(stage, [change(filterFile, true), change(testFile, true)]); await stage.at(1900, 400);
-      const message = 'Filter tasks by status', field = stage.page.getByPlaceholder('Enter commit message');
-      await field.focus(); let time = 2300;
+      await tick(stage, 1); await refreshGit(stage, [change(filterFile, true), change(testFile)]); await stage.at(1000, 400);
+      await tick(stage, 2); await refreshGit(stage, [change(filterFile, true), change(testFile, true)]); await stage.at(1800, 400);
+      const message = 'Filter tasks by status', field = stage.page.getByPlaceholder('Describe what you changed');
+      await field.focus(); let time = 2200;
       for (let count = 2; count < message.length + 2; count += 2) { await field.fill(message.slice(0, count)); await stage.at(time += 60, 40); }
-      await stage.click('button:has-text("Commit staged")'); await refreshGit(stage, []); await stage.at(time += 900, 500);
+      await stage.click('.commit-button'); await stage.wait(600); await refreshGit(stage, []); await stage.at(time += 800, 500);
+      await stage.click('.source-pages button:has-text("History")'); await stage.at(time += 1000, 500);
     },
   },
 
   spark: {
     ...gallery,
     state: {
-      ...base, thread: { threadId: 'a'.repeat(32), project: root, kind: 'cli', instanceId: 'claude', model: 'claude-sonnet-5-5', title: 'New chat', cwd: root, revision: 1, createdMs: 1, updatedMs: 1, streaming: false, effort: null, permissions: 'read-only', workspace: 'project' },
+      ...base, usage: [usage[0]], thread: { threadId: 'a'.repeat(32), project: root, kind: 'cli', instanceId: 'claude', model: 'claude-sonnet-5-5', title: 'New chat', cwd: root, revision: 1, createdMs: 1, updatedMs: 1, streaming: false, effort: null, permissions: 'read-only', workspace: 'project' },
       chatSettings: { version: 1, revision: 1, apiProviders: [], cliProviders: [{ instanceId: 'claude', cli: 'claude', label: 'Claude Code', enabled: true, models: [] }], defaults: { instanceId: 'claude', model: 'claude-sonnet-5-5', effort: null, fallback: null, permissions: 'read-only', workspace: 'project' }, behavior: { sendKey: 'enter', systemInstructions: '', maxOutputTokens: null }, autoDetected: ['claude'] },
       session: session([workspace('w', 'Release', [{ type: 'thread', id: 'c1', title: 'New chat', threadId: null }, file('f1', filterFile)])]),
     },
