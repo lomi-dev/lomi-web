@@ -13,10 +13,7 @@ const scenes = [
 
 <section class="section" id="local" aria-labelledby="principles-title">
   <div class="shell">
-    <div class="head">
-      <h2 id="principles-title">{content.title}</h2>
-      <p class="section-description">{content.description}</p>
-    </div>
+    <h2 id="principles-title">{content.title}</h2>
 
     <ul class="cards" role="list">
       {content.items.map((item, index) => {
@@ -31,8 +28,7 @@ const scenes = [
 </section>
 
 <style>
-  .head { display: grid; grid-template-columns: var(--columns); gap: 20px var(--column-gap); align-items: last baseline; }
-  .head h2 { max-width: 14ch; }
+  h2 { max-width: 14ch; }
 
   .cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin: clamp(36px, 4.4vw, 60px) 0 0; padding: 0; list-style: none; }
   .cards li { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #080808; }
@@ -54,7 +50,6 @@ const scenes = [
   .keybinds > div { top: calc(-90 * var(--unit)); }
 
   @media (max-width: 959px) {
-    .head { grid-template-columns: minmax(0, 1fr); }
     .cards { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 640px) and (max-width: 959px) {

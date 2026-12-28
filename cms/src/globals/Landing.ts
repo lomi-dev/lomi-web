@@ -117,7 +117,7 @@ function websiteFields(legacy: Field[]): Field[] {
     if (copy.fields) copy.fields = copy.fields.map(optional)
     return copy as Field
   }
-  for (const [name, obsolete] of Object.entries({ hero: ['eyebrow', 'note', 'previewCaption'], features: ['eyebrow', 'description'], roadmap: ['eyebrow'], newsletter: ['eyebrow'], footer: ['tagline', 'colophon'] })) {
+  for (const [name, obsolete] of Object.entries({ hero: ['eyebrow', 'note', 'previewCaption'], features: ['eyebrow', 'description'], principles: ['description'], roadmap: ['eyebrow'], newsletter: ['eyebrow'], footer: ['tagline', 'colophon'] })) {
     const original = find(name)
     original.fields = original.fields.map((field) => 'name' in field && obsolete.includes(field.name) ? { ...optional(field), admin: { hidden: true } } as Field : field)
   }
